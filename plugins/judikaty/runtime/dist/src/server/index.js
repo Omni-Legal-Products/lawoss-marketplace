@@ -52323,6 +52323,7 @@ __export(law_index_store_exports, {
   markNsudRelationsExtracted: () => markNsudRelationsExtracted,
   markNsudTextAttempted: () => markNsudTextAttempted,
   markRelationScanDone: () => markRelationScanDone,
+  providerTextHeadersSql: () => providerTextHeadersSql,
   pruneJusticeRelations: () => pruneJusticeRelations,
   readNsudDecisionText: () => readNsudDecisionText,
   readNsudLawIndexRecord: () => readNsudLawIndexRecord,
@@ -53125,23 +53126,42 @@ async function getRelationsReviewing(targetRefNorm) {
   const handle = await getHandle();
   return presentableRelations(handle, handle.selectRelationsByTargetNorm.all(targetRefNorm));
 }
-async function getDecisionTextHeaders(ids, chars = 600) {
+function providerTextHeadersSql(providerCount, idCount) {
+  const list = (count) => Array.from({ length: count }, () => "?").join(", ");
+  return `SELECT provider, id, substr(text, 1, ?) AS head FROM provider_texts
+         WHERE provider IN (${list(providerCount)}) AND id IN (${list(idCount)})`;
+}
+async function getDecisionTextHeaders(subjects, chars = 600) {
   const heads = /* @__PURE__ */ new Map();
-  const unique = [...new Set(ids.filter((id) => id.length > 0))];
+  const wanted = /* @__PURE__ */ new Map();
+  for (const subject of subjects) {
+    if (subject.id.length > 0)
+      wanted.set(`${subject.provider ?? ""}:${subject.id}`, subject);
+  }
+  const unique = [...wanted.values()];
   if (unique.length === 0)
     return heads;
   const handle = await getHandle();
   const CHUNK = 100;
   for (let start = 0; start < unique.length; start += CHUNK) {
     const chunk = unique.slice(start, start + CHUNK);
-    const placeholders = chunk.map(() => "?").join(", ");
+    const ids = [...new Set(chunk.map((subject) => subject.id))];
+    const placeholders = ids.map(() => "?").join(", ");
     const rows = handle.db.prepare(`SELECT id, substr(text, 1, ?) AS head FROM decisions
-         WHERE id IN (${placeholders})`).all(chars, ...chunk);
+         WHERE id IN (${placeholders})`).all(chars, ...ids);
     for (const row of rows)
       heads.set(row.id, row.head);
-    const providerRows = handle.db.prepare(`SELECT id, substr(text, 1, ?) AS head FROM provider_texts
-         WHERE id IN (${placeholders})`).all(chars, ...chunk);
+    const wantedPairs = /* @__PURE__ */ new Set();
+    for (const subject of chunk) {
+      for (const provider of subject.provider ? [subject.provider] : TEXT_HEADER_PROVIDERS) {
+        wantedPairs.add(`${provider}:${subject.id}`);
+      }
+    }
+    const providers = [...new Set([...wantedPairs].map((pair) => pair.slice(0, pair.indexOf(":"))))];
+    const providerRows = handle.db.prepare(providerTextHeadersSql(providers.length, ids.length)).all(chars, ...providers, ...ids);
     for (const row of providerRows) {
+      if (!wantedPairs.has(`${row.provider}:${row.id}`))
+        continue;
       if (!heads.has(row.id))
         heads.set(row.id, row.head);
     }
@@ -54080,7 +54100,7 @@ async function listRelationModelLabelRuns() {
     importedAt: row.imported_at
   }));
 }
-var STATE_ROW_ID, cachedHandle, cachedRoot, VALID_DATE_ISSUED_SQL, RELATION_COLUMNS, rollbackJusticeAppellateRepairBatch, reextractStatements, JUSTICE_REFETCH_SCAN_PROVIDER, LABELLING_CANDIDATE_SELECT;
+var STATE_ROW_ID, cachedHandle, cachedRoot, VALID_DATE_ISSUED_SQL, TEXT_HEADER_PROVIDERS, RELATION_COLUMNS, rollbackJusticeAppellateRepairBatch, reextractStatements, JUSTICE_REFETCH_SCAN_PROVIDER, LABELLING_CANDIDATE_SELECT;
 var init_law_index_store = __esm({
   "dist/src/providers/nsud/law-index-store.js"() {
     "use strict";
@@ -54096,6 +54116,7 @@ var init_law_index_store = __esm({
     cachedHandle = null;
     cachedRoot = null;
     VALID_DATE_ISSUED_SQL = "date_issued IS NOT NULL AND length(date_issued) = 10 AND date_issued GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'";
+    TEXT_HEADER_PROVIDERS = ["nsud", "ustavny", "justice"];
     RELATION_COLUMNS = "id, source_provider, source_id, source_ref, source_ref_norm, source_court, target_court, target_ref, target_ref_norm, relation, disposition, target_date, confidence, extracted_at, disposition_updated_at";
     rollbackJusticeAppellateRepairBatch = rollbackRelationRepairBatch;
     reextractStatements = /* @__PURE__ */ new WeakMap();
@@ -60143,7 +60164,7 @@ async function resolveDecisionIdentities(items, loadHeaders) {
   });
   const needHeader = cleaned.filter((item) => !item.spisovaZnacka && item.providerId);
   if (needHeader.length > 0) {
-    const heads = await loadHeaders(needHeader.map((item) => item.providerId));
+    const heads = await loadHeaders(needHeader.map((item) => ({ provider: item.provider ?? null, id: item.providerId })));
     for (const item of needHeader) {
       const derived = deriveCaseRefFromHeader(heads.get(item.providerId));
       if (!derived)
