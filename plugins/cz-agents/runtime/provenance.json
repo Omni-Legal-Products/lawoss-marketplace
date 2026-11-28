@@ -1,7 +1,7 @@
 {
   "repository": "Omni-Legal-Products/mcp-cz-agents",
   "commit": "7d100cb9fcc88dff51151a9b6703b83c25e1c2b0",
-  "configSha256": "52b047cbc0fb13d85b0d7d6e479824d9ed14fc02fd6b749059c3072ada4776e4",
+  "configSha256": "dd63cfa8495e38462d5a25a6d0d32552f993d4f6a8373b635f72138d17d19025",
   "files": {
     "LICENSE": "8259f535053d8035495a805b5f280aeac546b361a303a65b00b681eb6348dba5",
     "package-lock.json": "25347447091506d04b2963e8e081d269f28b24bbc1f8e97a49a20ff306494726",

@@ -1,0 +1,24 @@
+{
+  "name": "isir-cz",
+  "version": "0.1.0",
+  "description": "Insolvenční rejstřík ČR (ISIR): skill pro vyhledání a čtení insolvenčních řízení a dokumentů z veřejného ISIR, bez MCP a bez klíčů.",
+  "author": {
+    "name": "LAWOSS"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Insolvenční rejstřík ČR (ISIR)",
+    "shortDescription": "ISIR · skill · bez MCP",
+    "longDescription": "Skill pro vyhledání insolvenčních řízení v českém insolvenčním rejstříku (ISIR) podle IČO, RČ, jména nebo spisové značky a pro čtení událostí a veřejných dokumentů. Balík neobsahuje MCP server, runtime ani přihlašovací údaje.",
+    "developerName": "LAWOSS",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Research"
+    ],
+    "defaultPrompt": [
+      "Ověř v insolvenčním rejstříku (ISIR), zda je vůči zadanému subjektu vedeno insolvenční řízení, a uveď spisovou značku, stav řízení a odkaz na detail."
+    ]
+  }
+}

@@ -7,8 +7,6 @@ import {serverEnvironment,blockedCall} from '../scripts/runtime-policy.mjs';
 test('live SOAP overrides offline defaults',()=>assert.equal(serverEnvironment('adis',{ADIS_SOAP_ENABLED:''}).ADIS_SOAP_ENABLED,'1'));
 test('unsupported coverage never reports a clean negative',async()=>{
  for(const server of ['dd','realestate']) assert.ok(await blockedCall(server,'anything',{},{}));
- assert.ok(await blockedCall('isir','check_ico_insolvency',{},{}));
- assert.equal(await blockedCall('isir','poll_isir_events',{},{}),null);
  assert.ok(await blockedCall('eu-registry','search_company',{},{}));
  assert.ok(await blockedCall('eu-registry','get_company',{country:'GB'},{}));
  assert.ok(await blockedCall('eu-registry','search_company',{country:'PL'},{}));

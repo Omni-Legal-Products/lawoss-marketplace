@@ -12,11 +12,11 @@ node scripts/run.mjs tools
 node scripts/run.mjs call TOOL_NAME '{}'
 ```
 
-For Czech services, insert `--server ares` (or cnb, adis, isir, sanctions, dd, realestate, eu-registry) before the command. Each service is registered separately and can be enabled when needed. The CLI is bundled; no global executable is installed.
+For Czech services, insert `--server ares` (or cnb, adis, sanctions, dd, realestate, eu-registry) before the command. Each service is registered separately and can be enabled when needed. The CLI is bundled; no global executable is installed.
 
 ## Coverage and setup
 
-ARES and ČNB work without keys; ADIS always uses live SOAP. ISIR exposes a verified event feed, while unverified corporate/person screening returns an explicit error. Sanctions require a populated SANCTIONS_DB with successful refresh records no older than seven days; responses identify loaded sources. DD risk conclusions and real-estate aggregates remain unavailable until their data coverage is independently verified. EU Registry requires CH_API_KEY for GB; Poland supports exact KRS identifiers, and DE/NL use GLEIF coverage. Missing coverage never means a clean negative finding.
+ARES and ČNB work without keys; ADIS always uses live SOAP. Czech Insolvency Register (ISIR) lookup and reading are provided by the dedicated skill-only plugin `isir-cz` (the `cz_isir` MCP server was removed). Sanctions require a populated SANCTIONS_DB with successful refresh records no older than seven days; responses identify loaded sources. DD risk conclusions and real-estate aggregates remain unavailable until their data coverage is independently verified. EU Registry requires CH_API_KEY for GB; Poland supports exact KRS identifiers, and DE/NL use GLEIF coverage. Missing coverage never means a clean negative finding.
 
 The public plugin uses local stdio and requires no LAWOSS login. Provider credentials, when required, are supplied by the user outside Git. Doctor reports the cache and persistent state locations without installing dependencies. Updates reuse persistent state and create a separate code/dependency cache when runtime contents change.
 
