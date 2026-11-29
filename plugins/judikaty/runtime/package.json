@@ -87,13 +87,13 @@
     "snapshot:import:dev": "tsx scripts/snapshot-import.ts"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.1",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "undici": "6.29.1",
-    "zod": "4.6.6"
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "25.4.0",
-    "tsx": "4.23.1",
+    "@types/node": "25.9.12",
+    "tsx": "4.23.15",
     "typescript": "5.9.3"
   },
   "overrides": {

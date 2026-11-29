@@ -1,7 +1,7 @@
 Third-party software bundled into this runtime.
 
 ==============================================================================
-@modelcontextprotocol/sdk@1.32.1
+@modelcontextprotocol/sdk@1.32.2
 License: MIT
 
 MIT License
@@ -212,7 +212,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ==============================================================================
-zod@4.6.6
+zod@4.6.7
 License: MIT
 
 MIT License
