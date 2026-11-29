@@ -1,7 +1,7 @@
 Third-party software bundled into this runtime.
 
 ==============================================================================
-@modelcontextprotocol/sdk@1.30.0
+@modelcontextprotocol/sdk@1.32.1
 License: MIT
 
 MIT License
@@ -105,7 +105,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-fast-uri@3.1.8
+fast-uri@3.1.9
 License: BSD-3-Clause
 
 Copyright (c) 2011-2021, Gary Court until https://github.com/garycourt/uri-js/commit/a1acf730b4bba3f1097c9f52e7d9d3aba8cdcaae
@@ -166,7 +166,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-undici@6.28.1
+undici@6.29.1
 License: MIT
 
 MIT License
@@ -212,7 +212,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ==============================================================================
-zod@4.3.6
+zod@4.6.6
 License: MIT
 
 MIT License
