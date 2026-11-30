@@ -41,8 +41,8 @@ that server, its users and respecting the terms of the public sources.
   katalógu a kontrola, že balík neobsahuje tajomstvá ani súkromnú infraštruktúru. Každý plugin
   zaznamenáva presný commit svojho zdroja v `releases.json`.
 - Plugin s lokálnym MCP spúšťa runtime cez stdio a neotvára žiadny HTTP port. Pri prvom spustení
-  si stiahne závislosti so zamknutými odtlačkami do cache používateľa. Ďalšie spustenia cache
-  znova použijú.
+  Node launcher overuje pribalené súbory. Kataster používa wheel s pripnutým odtlačkom.
+  Uv spravuje lokálnu cache pre ďalšie spustenia.
 - Skill-only pluginy server nemajú. Skill opisuje postup alebo verejné API, ktoré agent použije sám.
 
 Podrobnosti: [prvé lokálne nasadenie](docs/local-runtime.md) ·
@@ -50,8 +50,7 @@ Podrobnosti: [prvé lokálne nasadenie](docs/local-runtime.md) ·
 
 ## Katalóg
 
-23 pluginov v troch kategóriách. 15 z nich obsahuje lokálny MCP server, skill a CLI, ostatné sú
-len skilly.
+24 pluginov v troch kategóriách. 15 obsahuje lokálny Node MCP a jeden spúšťa lokálny Python MCP cez uvx. Ostatné sú skilly.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lawoss-marketplace-catalog-dark.png">
@@ -75,6 +74,7 @@ len skilly.
 | [`disq`](plugins/disq/README.md) | MCP + skill + CLI | register diskvalifikácií |
 | [`fs-opendata-mcp`](plugins/fs-opendata-mcp/README.md) | MCP + skill + CLI | otvorené dáta Finančnej správy SR; potrebuje vlastný `FS_API_KEY` |
 | [`uvo`](plugins/uvo/README.md) | MCP + skill + CLI | vestník a zákazky Úradu pre verejné obstarávanie |
+| [`kataster-sk`](plugins/kataster-sk/README.md) | MCP + skill + CLI | parcely C/E, vlastníci, import LV a mapy slovenského katastra cez lokálny Python server |
 | [`zrsr`](plugins/zrsr/README.md) | skill | Živnostenský register SR cez samostatne pripojený MCP server; server nie je súčasťou balíka |
 | [`lawoss-remote-skills`](plugins/lawoss-remote-skills/README.md) | skill | vzdialené verzie skillov 14 služieb pre používateľov vlastného servera LAWOSS |
 
@@ -108,9 +108,9 @@ v priečinku [docs](docs/RELEASES.md).
 
 ## Inštalácia
 
-**Predpoklady pre pluginy s MCP:** Node.js 22.14 alebo novší s npm a pri prvom spustení každej
+**Predpoklady pre pluginy s Node MCP:** Node.js 22.14 alebo novší s npm a pri prvom spustení každej
 verzie runtime prístup k registru npm. Prístup k súkromným zdrojovým repozitárom netreba;
-preskúmaný runtime je súčasťou pluginu.
+preskúmaný runtime je súčasťou pluginu. [Slovenský Kataster](plugins/kataster-sk/README.md) používa uvx a pri prvom spustení si stiahne pripnutý balík z PyPI.
 
 V Codexe:
 
@@ -137,7 +137,7 @@ V Claude Code 2.1.275 a novšom stačí jeden príkaz:
 `/plugin install slovlex --marketplace Omni-Legal-Products/lawoss-marketplace`.
 
 Po inštalácii začnite novú reláciu, aby agent načítal skill a nástroje. Každý plugin s MCP má aj
-príkazový riadok, napríklad z priečinka nainštalovaného pluginu:
+príkazový riadok. V pluginoch s Node MCP ho spustíte z priečinka nainštalovaného pluginu:
 
 ```bash
 node scripts/run.mjs doctor
@@ -148,7 +148,7 @@ node scripts/run.mjs tools
 > Lokálne runtimy sú overené v Codexe na macOS. Katalóg pre Claude prechádza validáciou, ale
 > beh runtimov v Claude a na Windows a Linuxe zatiaľ overený nie je.
 
-Každý načítaný MCP pridáva do kontextu popisy svojich nástrojov. Všetkých 15 runtimov spolu má
+Každý načítaný MCP pridáva do kontextu popisy svojich nástrojov. Pätnásť Node runtimov spolu má
 143 nástrojov, čo zodpovedá približne 35 500 tokenom schém. Zapínajte preto len služby, ktoré
 potrebujete ([odhad po službách](docs/full-rollout.md#context-cost)).
 
@@ -191,10 +191,10 @@ kto ho prevádzkuje.
 
 - Pluginy neobsahujú prihlasovacie údaje, cesty konkrétnych používateľov, súkromnú
   infraštruktúru ani automatické pripojenie k osobnej MCP službe.
-- Plugin sa stane dostupným až po tom, čo jeho organizačná edícia prejde celou kontrolou
-  vydania. Rozpracované projekty nie sú inštalovateľné.
-- Zdrojové repozitáre správcov sú súkromné; v katalógu sú preskúmané runtimy, ich licencie
-  a odtlačky súborov.
+- Plugin sa sprístupní po kontrole vydania. Pre Kataster sa overuje pôvod verejného wheelu
+  a čistý štart lokálneho MCP.
+- Katalóg obsahuje preskúmané Node runtimy s licenciami a odtlačkami súborov.
+  Python server Katastra vychádza samostatne na PyPI.
 - Prihlasovacie údaje, súhlasy OAuth ani dáta prevádzkovateľa nikdy neprichádzajú z katalógu.
   Aktualizácia katalógu nenasadí ani nezmení žiadny server.
 

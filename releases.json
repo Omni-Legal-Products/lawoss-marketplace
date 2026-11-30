@@ -119,6 +119,15 @@
         "hub": "ghcr.io/omni-legal-products/lawoss-hub@sha256:9aa863847415cf4a3fb48b6b133d249c0cce2a96b64679f2632c4536a28ebab2"
       },
       "reviewDate": "2026-11-20"
+    },
+    {
+      "name": "kataster-sk",
+      "distribution": "pypi-stdio",
+      "repository": "braklo/kataster-mcp",
+      "commit": "507f2b57f3d28bd2b66b068fedac7567a3d2e4d3",
+      "version": "0.3.1",
+      "wheel": "https://files.pythonhosted.org/packages/67/1d/cbbfba46a361fec26cee48c822c4ee0c4b50e2f17dbb3f97c67b40dd06ad/kataster_mcp-0.3.1-py3-none-any.whl",
+      "sha256": "dc4d61f3a73504ae273861c3f0830ddc607c6a3d5329bb7ddbf057c2b93fc0ad"
     }
   ],
   "inRepoSkills": [

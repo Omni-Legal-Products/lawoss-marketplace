@@ -131,6 +131,25 @@ def resolve_plugin_root(root: Path, source_path: str) -> Path:
     return plugin_root
 
 
+def validate_kataster_launcher(record: dict, plugin_root: Path, manifest: dict, root: Path) -> None:
+    """The public Python edition runs its reviewed wheel directly, without plugin-local code."""
+    require(record.get("distribution") == "pypi-stdio" and record.get("repository") == "braklo/kataster-mcp",
+            "Kataster requires its reviewed upstream source")
+    require(bool(re.fullmatch(r"[0-9a-f]{40}", record.get("commit", ""))), "reviewed Kataster commit required")
+    version, digest = record.get("version", ""), record.get("sha256", "")
+    require(bool(SEMVER.fullmatch(version)) and bool(re.fullmatch(r"[0-9a-f]{64}", digest)), "invalid Kataster wheel pin")
+    wheel = record.get("wheel", "")
+    filename = f"kataster_mcp-{version}-py3-none-any.whl"
+    pattern = re.escape("https://" + "files.pythonhosted.org") + r"/packages/[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{60}/"
+    require(bool(re.fullmatch(pattern + re.escape(filename), wheel)), "public Kataster wheel required")
+    args = ["--python", "3.13", "--from", f"{wheel}#sha256={digest}", "kataster-mcp"]
+    expected = {"kataster_sk": {"command": "uvx", "args": args, "startup_timeout_sec": 300}}
+    claude = load_json(plugin_root / ".claude-plugin/plugin.json", root)
+    require(manifest.get("mcpServers") == claude.get("mcpServers") == "./.mcp.json"
+            and load_json(plugin_root / ".mcp.json", root) == {"mcpServers": expected},
+            "Kataster requires the reviewed PyPI stdio launcher")
+
+
 def validate_plugin(entry: dict, plugin_root: Path, root: Path) -> dict:
     manifest_path = plugin_root / ".codex-plugin" / "plugin.json"
     manifest = load_json(manifest_path, root)
@@ -155,7 +174,11 @@ def validate_plugin(entry: dict, plugin_root: Path, root: Path) -> dict:
         manifest.get("author", {}).get("name") == "LAWOSS",
         "plugin author must be LAWOSS",
     )
-    if 'mcpServers' in manifest:
+    if entry['name'] == 'kataster-sk':
+        records = load_json(root / 'releases.json', root)['releases']
+        record = next((r for r in records if r['name'] == 'kataster-sk'), {})
+        validate_kataster_launcher(record, plugin_root, manifest, root)
+    elif 'mcpServers' in manifest:
         specs = load_json(root / 'runtime-packages.json', root)
         name = entry['name']
         require(name in specs, 'unreviewed runtime specification')
@@ -287,8 +310,7 @@ def validate_catalogs(root: Path) -> int:
     ledger = load_json(root / "releases.json", root)
     records = ledger.get("releases", [])
     require(isinstance(records, list), "releases must be an array")
-    # The self-hosting skill is a regular release record of lawoss-selfhost; the rest carry runtimes.
-    runtimes = [r for r in records if r.get("distribution") != "selfhost-skill"]
+    runtimes = [r for r in records if r.get("distribution") != "selfhost-skill" and r.get("name") != "kataster-sk"]
     require(len(runtimes) == 15, "15 reviewed organization records required")
     by_name = {r["name"]: r for r in records}
     require(len(by_name) == len(records), "duplicate release names")
@@ -417,6 +439,7 @@ def validate_public_tree(root: Path) -> None:
             hostname = (urlparse(match.group(0)).hostname or "").lower()
             require(
                 hostname in ALLOWED_PUBLIC_HOSTS or hostname in ALLOWED_LOOPBACK_HOSTS
+                or (hostname == "files.pythonhosted.org" and relative.as_posix() in {"releases.json", "plugins/kataster-sk/.mcp.json"})
                 or (len(relative.parts) > 3 and relative.parts[0] == 'plugins' and relative.parts[2] == 'runtime' and hostname in load_json(root / 'runtime-packages.json', root).get(relative.parts[1], {}).get('publicHosts', [])),
                 f"unapproved URL hostname found in {relative}",
             )

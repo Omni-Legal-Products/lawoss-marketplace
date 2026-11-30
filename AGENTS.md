@@ -27,6 +27,10 @@ file as publishable even when the repository currently has no remote.
   with `distribution: "selfhost-skill"`): it ships no runtime or MCP server, and
   its bundled release record must match the recorded commit, record SHA-256 and
   image digests.
+- The public `kataster-sk` wrapper is authored here. It may launch the public
+  MIT-licensed `braklo/kataster-mcp` Python release through local `uvx`.
+  Record its Git commit, PyPI wheel URL and SHA-256 under `pypi-stdio` in
+  `releases.json`. Verify a clean stdio installation before making it available.
 
 ## Required mirrors and checks
 
