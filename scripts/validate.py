@@ -142,7 +142,7 @@ def validate_kataster_launcher(record: dict, plugin_root: Path, manifest: dict, 
     filename = f"kataster_mcp-{version}-py3-none-any.whl"
     pattern = re.escape("https://" + "files.pythonhosted.org") + r"/packages/[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{60}/"
     require(bool(re.fullmatch(pattern + re.escape(filename), wheel)), "public Kataster wheel required")
-    args = ["--python", "3.13", "--from", f"{wheel}#sha256={digest}", "kataster-mcp"]
+    args = ["--python", "3.13", "--from", wheel, "kataster-mcp"]
     expected = {"kataster_sk": {"command": "uvx", "args": args, "startup_timeout_sec": 300}}
     claude = load_json(plugin_root / ".claude-plugin/plugin.json", root)
     require(manifest.get("mcpServers") == claude.get("mcpServers") == "./.mcp.json"

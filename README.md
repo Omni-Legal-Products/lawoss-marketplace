@@ -41,7 +41,7 @@ that server, its users and respecting the terms of the public sources.
   katalógu a kontrola, že balík neobsahuje tajomstvá ani súkromnú infraštruktúru. Každý plugin
   zaznamenáva presný commit svojho zdroja v `releases.json`.
 - Plugin s lokálnym MCP spúšťa runtime cez stdio a neotvára žiadny HTTP port. Pri prvom spustení
-  Node launcher overuje pribalené súbory. Kataster používa wheel s pripnutým odtlačkom.
+  Node launcher overuje pribalené súbory. Kataster spúšťa wheel z pevnej adresy na PyPI. Odtlačok wheelu kontroluje CI.
   Uv spravuje lokálnu cache pre ďalšie spustenia.
 - Skill-only pluginy server nemajú. Skill opisuje postup alebo verejné API, ktoré agent použije sám.
 

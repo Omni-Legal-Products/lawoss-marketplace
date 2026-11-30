@@ -1,3 +1,5 @@
+import hashlib
+import io
 import json
 import re
 import shutil
@@ -6,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -145,6 +148,14 @@ class MarketplaceValidationTest(unittest.TestCase):
         self.assertEqual(claude_manifest['version'], manifest['version'])
         self.assertEqual(claude_manifest['description'], manifest['description'])
 
+    def test_kataster_release_gate_rejects_changed_wheel_bytes(self) -> None:
+        from scripts.smoke_kataster import verify_wheel
+
+        digest = hashlib.sha256(b"reviewed artifact").hexdigest()
+        with patch("scripts.smoke_kataster.urlopen", return_value=io.BytesIO(b"modified artifact")):
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                verify_wheel("https://mcp.example.org/wheel", digest)
+
     def test_kataster_uses_only_the_reviewed_public_wheel_over_stdio(self) -> None:
         root = ROOT / "plugins/kataster-sk"
         ledger = json.loads((ROOT / "releases.json").read_text())
@@ -156,7 +167,7 @@ class MarketplaceValidationTest(unittest.TestCase):
         server = config["mcpServers"]["kataster_sk"]
         self.assertEqual(server["command"], "uvx")
         self.assertEqual(server["args"][-1], "kataster-mcp")
-        self.assertIn(record["wheel"] + "#sha256=" + record["sha256"], server["args"])
+        self.assertIn(record["wheel"], server["args"])
         for client in (".codex-plugin", ".claude-plugin"):
             manifest = json.loads((root / client / "plugin.json").read_text())
             self.assertEqual(manifest["name"], "kataster-sk")
