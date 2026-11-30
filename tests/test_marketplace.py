@@ -1,3 +1,5 @@
+import hashlib
+import io
 import json
 import re
 import shutil
@@ -6,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,7 +95,7 @@ class MarketplaceValidationTest(unittest.TestCase):
         self.assertEqual(codex["name"], "lawoss")
         self.assertEqual(codex["interface"], {"displayName": "LAWOSS Marketplace"})
         ledger = json.loads((ROOT / "releases.json").read_text())
-        self.assertEqual(len(codex["plugins"]), 23)
+        self.assertEqual(len(codex["plugins"]), 24)
         self.assertEqual(
             set(plugin["name"] for plugin in codex["plugins"]),
             set(record["name"] for record in ledger["releases"]) | set(record["name"] for record in ledger["inRepoSkills"]),
@@ -144,6 +147,48 @@ class MarketplaceValidationTest(unittest.TestCase):
         claude_manifest = json.loads((plugin_root / '.claude-plugin/plugin.json').read_text())
         self.assertEqual(claude_manifest['version'], manifest['version'])
         self.assertEqual(claude_manifest['description'], manifest['description'])
+
+    def test_kataster_release_gate_rejects_changed_wheel_bytes(self) -> None:
+        from scripts.smoke_kataster import verify_wheel
+
+        digest = hashlib.sha256(b"reviewed artifact").hexdigest()
+        with patch("scripts.smoke_kataster.urlopen", return_value=io.BytesIO(b"modified artifact")):
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                verify_wheel("https://mcp.example.org/wheel", digest)
+
+    def test_kataster_uses_only_the_reviewed_public_wheel_over_stdio(self) -> None:
+        root = ROOT / "plugins/kataster-sk"
+        ledger = json.loads((ROOT / "releases.json").read_text())
+        record = next(record for record in ledger["releases"] if record["name"] == "kataster-sk")
+        self.assertEqual(record["repository"], "braklo/kataster-mcp")
+        self.assertEqual(record["distribution"], "pypi-stdio")
+        self.assertRegex(record["commit"], r"^[0-9a-f]{40}$")
+        config = json.loads((root / ".mcp.json").read_text())
+        server = config["mcpServers"]["kataster_sk"]
+        self.assertEqual(server["command"], "uvx")
+        self.assertEqual(server["args"][-1], "kataster-mcp")
+        self.assertIn(record["wheel"], server["args"])
+        for client in (".codex-plugin", ".claude-plugin"):
+            manifest = json.loads((root / client / "plugin.json").read_text())
+            self.assertEqual(manifest["name"], "kataster-sk")
+            self.assertTrue((root / manifest["mcpServers"]).is_file())
+        self.assertEqual(set(config["mcpServers"]), {"kataster_sk"})
+
+        mutations = {
+            "remote transport": {"type": "http", "url": "https://mcp.example.com/mcp"},
+            "unversioned package": {"command": "uvx", "args": ["kataster-mcp"]},
+            "unreviewed arguments": {**server, "args": [*server["args"], "--other"]},
+            "environment override": {**server, "env": {"EXAMPLE": "value"}},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            copied = self._copy_repository(directory)
+            path = copied / "plugins/kataster-sk/.mcp.json"
+            for label, mutation in mutations.items():
+                with self.subTest(label=label):
+                    path.write_text(json.dumps({"mcpServers": {"kataster_sk": mutation}}))
+                    result = self._run_validator(copied)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("reviewed PyPI stdio launcher", result.stderr)
 
     def test_every_readme_link_resolves_inside_the_marketplace(self) -> None:
         """Catch setup links that require an unavailable external repository."""

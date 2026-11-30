@@ -256,6 +256,17 @@
       "tags": [
         "lawoss-category:general"
       ]
+    },
+    {
+      "name": "kataster-sk",
+      "source": "./plugins/kataster-sk",
+      "description": "Slovenský kataster: parcely C/E, listy vlastníctva, vlastníci a mapy. Lokálny MCP cez uvx, bez účtu.",
+      "version": "0.1.0",
+      "category": "Productivity",
+      "tags": [
+        "lawoss-category:sk",
+        "jurisdiction:sk"
+      ]
     }
   ]
 }

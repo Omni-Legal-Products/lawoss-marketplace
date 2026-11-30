@@ -1,0 +1,11 @@
+{
+  "name": "kataster-sk",
+  "version": "0.1.0",
+  "description": "Slovenský kataster: parcely C/E, listy vlastníctva, vlastníci a mapy. Lokálny MCP cez uvx, bez účtu.",
+  "author": {
+    "name": "LAWOSS"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

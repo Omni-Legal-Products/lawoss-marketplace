@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "kataster_sk": {
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.13",
+        "--from",
+        "https://files.pythonhosted.org/packages/67/1d/cbbfba46a361fec26cee48c822c4ee0c4b50e2f17dbb3f97c67b40dd06ad/kataster_mcp-0.3.1-py3-none-any.whl",
+        "kataster-mcp"
+      ],
+      "startup_timeout_sec": 300
+    }
+  }
+}
