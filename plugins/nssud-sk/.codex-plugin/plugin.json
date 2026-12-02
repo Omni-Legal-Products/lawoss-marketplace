@@ -1,0 +1,22 @@
+{
+  "name": "nssud-sk",
+  "version": "0.1.2",
+  "description": "Rozhodnutia Najvyššieho správneho súdu SR z oficiálneho portálu. Lokálny MCP bez účtu.",
+  "author": {
+    "name": "LAWOSS"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Najvyšší správny súd SR",
+    "shortDescription": "Vyhľadávanie a text rozhodnutí NSS SR",
+    "longDescription": "Rozhodnutia Najvyššieho správneho súdu SR z oficiálneho portálu. Lokálny MCP bez účtu.",
+    "developerName": "LAWOSS",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Research"
+    ]
+  }
+}

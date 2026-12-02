@@ -50,7 +50,7 @@ Podrobnosti: [prvé lokálne nasadenie](docs/local-runtime.md) ·
 
 ## Katalóg
 
-24 pluginov v troch kategóriách. 15 obsahuje lokálny Node MCP a jeden spúšťa lokálny Python MCP cez uvx. Ostatné sú skilly.
+25 pluginov v troch kategóriách. 15 obsahuje lokálny Node MCP, jeden spúšťa Python MCP cez uvx a NSS SR má samostatný lokálny spustiteľný súbor pre alfu. Ostatné sú skilly.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lawoss-marketplace-catalog-dark.png">
@@ -64,6 +64,7 @@ Podrobnosti: [prvé lokálne nasadenie](docs/local-runtime.md) ·
 | [`slovlex`](plugins/slovlex/README.md) | MCP + skill + CLI | slovenské právne predpisy zo Slov-Lexu, znenie k dátumu, dôvodové správy |
 | [`orsr`](plugins/orsr/README.md) | MCP + skill + CLI | verejné údaje Obchodného registra SR |
 | [`judikaty`](plugins/judikaty/README.md) | MCP + skill + CLI | rozhodnutia slovenských súdov, NS SR a ÚS SR |
+| [`nssud-sk`](plugins/nssud-sk/README.md) | MCP + skill | rozhodnutia Najvyššieho správneho súdu SR z oficiálneho portálu |
 | [`kalkulacky`](plugins/kalkulacky/README.md) | MCP + skill + CLI | súdne poplatky, trovy konania, úroky z omeškania, lehoty |
 | [`ruz`](plugins/ruz/README.md) | MCP + skill + CLI | účtovné závierky slovenských firiem |
 | [`rpo`](plugins/rpo/README.md) | MCP + skill + CLI | identifikačné údaje právnických osôb |

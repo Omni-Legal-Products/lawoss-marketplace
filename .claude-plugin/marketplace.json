@@ -267,6 +267,17 @@
         "lawoss-category:sk",
         "jurisdiction:sk"
       ]
+    },
+    {
+      "name": "nssud-sk",
+      "source": "./plugins/nssud-sk",
+      "description": "Rozhodnutia Najvyššieho správneho súdu SR z oficiálneho portálu. Lokálny MCP bez účtu.",
+      "version": "0.1.2",
+      "category": "Productivity",
+      "tags": [
+        "lawoss-category:sk",
+        "jurisdiction:sk"
+      ]
     }
   ]
 }
