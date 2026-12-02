@@ -128,6 +128,27 @@
       "version": "0.3.1",
       "wheel": "https://files.pythonhosted.org/packages/67/1d/cbbfba46a361fec26cee48c822c4ee0c4b50e2f17dbb3f97c67b40dd06ad/kataster_mcp-0.3.1-py3-none-any.whl",
       "sha256": "dc4d61f3a73504ae273861c3f0830ddc607c6a3d5329bb7ddbf057c2b93fc0ad"
+    },
+    {
+      "name": "nssud-sk",
+      "repository": "Omni-Legal-Products/mcp-nssud",
+      "commit": "912e1fb5741c976bcd557acbc3ff54f8112e5822",
+      "version": "0.1.2",
+      "distribution": "native-stdio",
+      "assets": {
+        "darwin-arm64": {
+          "sha256": "6446a1309f7be6df423e442388ad049f1ac29e69981d43c2c49905864e851349",
+          "size": 36171888
+        },
+        "win32-x64": {
+          "sha256": "6a798ab9f5fe11ea6109309f226869d859067ac75e46b32294d77f20b818fea5",
+          "size": 36464012
+        },
+        "win32-arm64": {
+          "sha256": "9cf80e0c0d9b424058ddb81cf66aeefffc80b02a262e83577be37a93435dc744",
+          "size": 35247108
+        }
+      }
     }
   ],
   "inRepoSkills": [

@@ -150,6 +150,34 @@ def validate_kataster_launcher(record: dict, plugin_root: Path, manifest: dict, 
             "Kataster requires the reviewed PyPI stdio launcher")
 
 
+def validate_nssud_launcher(record: dict, plugin_root: Path, manifest: dict, root: Path) -> None:
+    require(record.get("distribution") == "native-stdio"
+            and record.get("repository") == "Omni-Legal-Products/mcp-nssud",
+            "NSS SR requires the reviewed organization edition")
+    require(bool(re.fullmatch(r"[0-9a-f]{40}", record.get("commit", ""))),
+            "reviewed NSS SR commit required")
+    version = record.get("version")
+    require(version == manifest.get("version"), "NSS SR version differs from release")
+    assets = record.get("assets")
+    require(isinstance(assets, dict) and set(assets) == {"darwin-arm64", "win32-x64", "win32-arm64"},
+            "NSS SR requires release assets on all alpha platforms")
+    for pin in assets.values():
+        require(isinstance(pin, dict) and set(pin) == {"sha256", "size"}
+                and isinstance(pin["sha256"], str) and bool(re.fullmatch(r"[0-9a-f]{64}", pin["sha256"]))
+                and type(pin["size"]) is int and 0 < pin["size"] <= 96 * 1024 * 1024,
+                "invalid NSS SR native asset pin")
+    require(load_json(plugin_root / "runtime-config.json", root)
+            == {"name": "nssud-sk", "version": version, "assets": assets},
+            "NSS SR runtime config differs from the release ledger")
+    claude = load_json(plugin_root / ".claude-plugin/plugin.json", root)
+    expected = {"nssud_sk": {"command": "node", "args": ["scripts/run.mjs"],
+                            "cwd": ".", "startup_timeout_sec": 150}}
+    require(manifest.get("mcpServers") == claude.get("mcpServers") == "./.mcp.json"
+            and load_json(plugin_root / ".mcp.json", root) == {"mcpServers": expected}
+            and (plugin_root / "scripts/run.mjs").is_file(),
+            "NSS SR requires the pinned stdio launcher")
+
+
 def validate_plugin(entry: dict, plugin_root: Path, root: Path) -> dict:
     manifest_path = plugin_root / ".codex-plugin" / "plugin.json"
     manifest = load_json(manifest_path, root)
@@ -178,6 +206,10 @@ def validate_plugin(entry: dict, plugin_root: Path, root: Path) -> dict:
         records = load_json(root / 'releases.json', root)['releases']
         record = next((r for r in records if r['name'] == 'kataster-sk'), {})
         validate_kataster_launcher(record, plugin_root, manifest, root)
+    elif entry["name"] == "nssud-sk":
+        records = load_json(root / "releases.json", root)["releases"]
+        record = next((r for r in records if r["name"] == "nssud-sk"), {})
+        validate_nssud_launcher(record, plugin_root, manifest, root)
     elif 'mcpServers' in manifest:
         specs = load_json(root / 'runtime-packages.json', root)
         name = entry['name']
@@ -310,7 +342,7 @@ def validate_catalogs(root: Path) -> int:
     ledger = load_json(root / "releases.json", root)
     records = ledger.get("releases", [])
     require(isinstance(records, list), "releases must be an array")
-    runtimes = [r for r in records if r.get("distribution") != "selfhost-skill" and r.get("name") != "kataster-sk"]
+    runtimes = [r for r in records if r.get("distribution") != "selfhost-skill" and r.get("name") not in {"kataster-sk", "nssud-sk"}]
     require(len(runtimes) == 15, "15 reviewed organization records required")
     by_name = {r["name"]: r for r in records}
     require(len(by_name) == len(records), "duplicate release names")
