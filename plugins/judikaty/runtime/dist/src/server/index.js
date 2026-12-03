@@ -62954,6 +62954,14 @@ function computeHeadSeedSinceDate() {
   const lookbackMs = NSUD_HEAD_SEED_LOOKBACK_DAYS * 24 * 60 * 60 * 1e3;
   return new Date(Date.now() - lookbackMs).toISOString().slice(0, 10);
 }
+function withTimeout(promise2, ms, message) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message)), ms);
+    timer.unref?.();
+  });
+  return Promise.race([promise2, timeout]).finally(() => clearTimeout(timer));
+}
 function hasRealContent(detail) {
   return Boolean(detail.cislo?.trim() || detail.datum?.trim());
 }
@@ -62969,7 +62977,7 @@ function parseIdList(payload) {
 function toNumericIds(ids) {
   return ids.map((id) => Number.parseInt(id, 10)).filter((id) => Number.isFinite(id) && id > 0);
 }
-var NSUD_API_URL, NSUD_HEAD_PROBE_DEFAULT_MAX_CONSECUTIVE_MISSES, NSUD_HEAD_PROBE_DEFAULT_MAX_STEPS, NSUD_HEAD_PROBE_DEFAULT_THROTTLE_MS, NSUD_HEAD_PROBE_MIN_THROTTLE_MS, NSUD_HEAD_SEED_LOOKBACK_DAYS, NsudClient;
+var NSUD_API_URL, NSUD_HEAD_PROBE_DEFAULT_MAX_CONSECUTIVE_MISSES, NSUD_HEAD_PROBE_DEFAULT_MAX_STEPS, NSUD_HEAD_PROBE_DEFAULT_THROTTLE_MS, NSUD_HEAD_PROBE_MIN_THROTTLE_MS, NSUD_HEAD_SEED_LOOKBACK_DAYS, NsudClient, NSUD_HEALTH_TIMEOUT_MS;
 var init_client3 = __esm({
   "dist/src/providers/nsud/client.js"() {
     "use strict";
@@ -63363,11 +63371,11 @@ var init_client3 = __esm({
       }
       async getProviderHealth() {
         try {
-          const ids = await this.getLastDecisionIds({
+          const ids = await withTimeout(this.getLastDecisionIds({
             provider: "nsud",
             sinceDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1e3).toISOString().slice(0, 10),
             limit: 1
-          });
+          }), NSUD_HEALTH_TIMEOUT_MS, `NS SR getLastDecision did not answer within ${NSUD_HEALTH_TIMEOUT_MS / 1e3} s.`);
           return {
             ok: ids.length >= 0,
             notes: [`Live getLastDecision reachable. returned=${ids.length}`]
@@ -63380,6 +63388,7 @@ var init_client3 = __esm({
         }
       }
     };
+    NSUD_HEALTH_TIMEOUT_MS = 1e4;
   }
 });
 
