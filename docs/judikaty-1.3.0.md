@@ -1,6 +1,6 @@
 # Judikáty 1.3.0 acceptance
 
-Source: `Omni-Legal-Products/mcp-judikaty-sk` commit `61919e2f34881e07231005963f25510f24059925` (Omni-Legal-Products/mcp-judikaty-sk#17 on top of the 1.2.11 source; source package version 0.2.5). Port of the reviewed provider from the maintainer's upstream draft (originalmagneto/judikaty-mcp#83).
+Source: `Omni-Legal-Products/mcp-judikaty-sk` commit `af176ce8e2af168b25529378d7aefc3a837cf3d5` (Omni-Legal-Products/mcp-judikaty-sk#17 on top of the 1.2.11 source; source package version 0.2.5). Port of the reviewed provider from the maintainer's upstream draft (originalmagneto/judikaty-mcp#83).
 
 - **New source: Najvyšší správny súd SR (`nssud`).** Decisions come live from the official portal API `www.nssud.sk/wp-json/nssud/v1/rozhodnutia/search` with ECLI, IČS, first-instance court and case number, outcome, keywords, legal sentence and applied provisions. Text is extracted from the official PDF on demand (Poppler). No local index, no new process, no stored PDF links (they expire after 12 hours).
 - **Auto mode.** `provider="auto"` asks `nssud` only when `courtName` names the NSS SR (full name or `Najvyšší správny súd SR`, `NSS SR`, `NSS`), and for an `ECLI:SK:NSSSR:` reference. The other legs receive the full court name; the metadata-only justice record of the same decision is merged into the NSS item. Every other query behaves as in 1.2.11.
