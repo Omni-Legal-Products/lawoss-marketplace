@@ -40,7 +40,7 @@
     {
       "name": "judikaty",
       "repository": "Omni-Legal-Products/mcp-judikaty-sk",
-      "commit": "e248a7f6c12836c823c78a6bdda01193b4f15049",
+      "commit": "92d384365b6a19069f0df3c12d9ef59eaad4fda5",
       "branch": "claude/project-thread-ay7v6v",
       "distribution": "local-mcp-skill-cli"
     },

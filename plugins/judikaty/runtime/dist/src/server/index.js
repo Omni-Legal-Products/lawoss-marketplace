@@ -62207,7 +62207,7 @@ async function loadPdfText(url2, fileName) {
     await removeCachedPdf(downloaded.savedPath);
   }
 }
-var NSSUD_API_BASE, NSSUD_SEARCH_URL, NSSUD_HEALTH_URL, NSSUD_PDF_PATH_PREFIX, NSSUD_MAX_PAGE_SIZE, NSSUD_MIN_FULL_TEXT_LENGTH, ECLI_PATTERN, NssudQuerySyntaxError, NssudClient;
+var NSSUD_API_BASE, NSSUD_SEARCH_URL, NSSUD_HEALTH_URL, NSSUD_HEALTH_TIMEOUT_MS, NSSUD_PDF_PATH_PREFIX, NSSUD_MAX_PAGE_SIZE, NSSUD_MIN_FULL_TEXT_LENGTH, ECLI_PATTERN, NssudQuerySyntaxError, NssudClient;
 var init_client2 = __esm({
   "dist/src/providers/nssud/client.js"() {
     "use strict";
@@ -62219,6 +62219,7 @@ var init_client2 = __esm({
     NSSUD_API_BASE = "https://www.nssud.sk/wp-json/nssud/v1";
     NSSUD_SEARCH_URL = `${NSSUD_API_BASE}/rozhodnutia/search`;
     NSSUD_HEALTH_URL = `${NSSUD_API_BASE}/health/ready`;
+    NSSUD_HEALTH_TIMEOUT_MS = 1e4;
     NSSUD_PDF_PATH_PREFIX = "/wp-json/nssud/v1/rozhodnutia/pdf/";
     NSSUD_MAX_PAGE_SIZE = 200;
     NSSUD_MIN_FULL_TEXT_LENGTH = 4;
@@ -62330,7 +62331,7 @@ var init_client2 = __esm({
       }
       async getProviderHealth() {
         try {
-          const response = await fetch(NSSUD_HEALTH_URL, { method: "GET" });
+          const response = await fetch(NSSUD_HEALTH_URL, { method: "GET", signal: AbortSignal.timeout(NSSUD_HEALTH_TIMEOUT_MS) });
           await response.body?.cancel();
           return response.ok ? { ok: true, notes: ["NSS SR portal API readiness endpoint responded."] } : { ok: false, notes: [`NSS SR portal API readiness endpoint returned HTTP ${response.status}.`] };
         } catch (error62) {
@@ -67685,6 +67686,9 @@ var init_auto = __esm({
 function shouldAddNssudToAuto(input2) {
   return isNssudCourtName(input2.courtName);
 }
+function withCanonicalNssudCourtName(input2) {
+  return shouldAddNssudToAuto(input2) ? { ...input2, courtName: NSSUD_COURT_NAME } : input2;
+}
 function normalizeSpis2(value) {
   return (value ?? "").normalize("NFC").replace(/\s+/g, "").toLocaleLowerCase("sk");
 }
@@ -67757,6 +67761,7 @@ var init_nssud_auto = __esm({
   "dist/src/tools/search-decisions/nssud-auto.js"() {
     "use strict";
     init_merge();
+    init_mapper2();
     init_provider2();
     init_normalize();
   }
@@ -68418,7 +68423,7 @@ async function runSearchDecisionsTool(input2, registry2) {
     if (!justice || !nsud) {
       throw new Error("Auto provider mode requires both justice and nsud providers.");
     }
-    const autoSearch = runAutoSearchDecisions(normalized.input, [
+    const autoSearch = runAutoSearchDecisions(withCanonicalNssudCourtName(normalized.input), [
       { id: "justice", provider: justice },
       { id: "nsud", provider: nsud }
     ]);
