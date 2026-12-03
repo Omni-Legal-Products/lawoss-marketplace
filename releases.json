@@ -96,7 +96,7 @@
     {
       "name": "slovlex",
       "repository": "Omni-Legal-Products/mcp-slovlex",
-      "commit": "bcc73f5dcc6d323600ecba72ddc61d18a77046eb",
+      "commit": "4b71941a6be74a81dabc57f169b8df5d63903601",
       "branch": "codex/lawoss-release-2026-09-05",
       "distribution": "local-mcp-skill-cli"
     },
