@@ -47,6 +47,15 @@ Je iba na čítanie a nie je právne stanovisko; časové znenie si vždy over v
 
 - **Bez dátumu dostaneš aktuálne znenie.** Pri spore o staršiu skutkovú situáciu to
   nesedí — treba explicitne zadať dátum.
+- **Predpis vyhlásený, ale ešte neúčinný** (napr. zákon č. 260/2026 Z. z. Občiansky
+  zákonník, účinný od 1. 7. 2027): `get_paragraph` a `get_version` bez dátumu vrátia
+  „Nenašlo sa znenie … k dátumu <dnes>“. To neznamená, že predpis neexistuje. Zisti
+  účinnosť cez `get_law` (riadok „Účinnosť tohto znenia“ alebo dátum na konci IRI)
+  a zavolaj tool znova s `date` = dátum účinnosti. Rovnako pri novele s budúcou
+  účinnosťou: dnešné znenie je platné právo, budúce znenie si vyžiadaj dátumom. V odpovedi
+  vždy uveď, že ide o znenie s budúcou účinnosťou, ktoré ešte môže zmeniť neskoršia novela.
+- **Skratky a hovorové názvy** („NOZ“, „nový OZ“) `search` nemusí nájsť; hľadaj úradný
+  názov („Občiansky zákonník“) alebo číslo predpisu.
 - **Novely s delenou účinnosťou** menia rôzne časti predpisu k rôznym dňom; over
   výsledok voči originálu, nespoliehaj sa na jeden dátum pre celý predpis.
 - **„Účinnosť tohto znenia … do“ nie je koniec predpisu.** Je to koniec konsolidovaného
