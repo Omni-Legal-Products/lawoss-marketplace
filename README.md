@@ -61,8 +61,13 @@ Podrobnosti: [prvé lokálne nasadenie](docs/local-runtime.md) ·
 > ak ho máte nainštalovaný, odinštalujte ho, aby agent nemal dva nástroje na to isté.
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lawoss-marketplace-judikaty-dark.png">
+  <img src="docs/assets/lawoss-marketplace-judikaty.png" alt="Judikáty SR: agent sa cez stdio pripája na jeden lokálny proces judikaty 1.3.0, ktorý cez HTTPS číta okresné a krajské súdy, Najvyšší súd SR, novo Najvyšší správny súd SR a Ústavný súd SR; voliteľný lokálny index NSS SR zatiaľ neobsahuje" width="100%">
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lawoss-marketplace-catalog-dark.png">
-  <img src="docs/assets/lawoss-marketplace-catalog.png" alt="Mapa katalógu: pätnásť pluginov pre Slovensko, päť pre Česko a tri všeobecné, s vyznačením lokálneho MCP a základných balíkov" width="100%">
+  <img src="docs/assets/lawoss-marketplace-catalog.png" alt="Mapa katalógu: šestnásť pluginov pre Slovensko, päť pre Česko a tri všeobecné, s vyznačením lokálneho MCP, základných balíkov a pluginu judikaty, ktorý v 1.3.0 pridal NSS SR" width="100%">
 </picture>
 
 ### Slovensko
@@ -224,7 +229,8 @@ kto ho prevádzkuje.
 
 Editovateľné zdroje diagramov: [distribúcia](docs/diagrams/lawoss-marketplace-distribution.html) ·
 [mapa katalógu](docs/diagrams/lawoss-marketplace-catalog.html) ·
-[lokálne alebo vlastný server](docs/diagrams/lawoss-marketplace-modes.html)
+[lokálne alebo vlastný server](docs/diagrams/lawoss-marketplace-modes.html) ·
+[judikáty SR](docs/diagrams/lawoss-marketplace-judikaty.html)
 
 ## Licencia
 
