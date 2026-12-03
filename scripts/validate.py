@@ -150,34 +150,6 @@ def validate_kataster_launcher(record: dict, plugin_root: Path, manifest: dict, 
             "Kataster requires the reviewed PyPI stdio launcher")
 
 
-def validate_nssud_launcher(record: dict, plugin_root: Path, manifest: dict, root: Path) -> None:
-    require(record.get("distribution") == "native-stdio"
-            and record.get("repository") == "Omni-Legal-Products/mcp-nssud",
-            "NSS SR requires the reviewed organization edition")
-    require(bool(re.fullmatch(r"[0-9a-f]{40}", record.get("commit", ""))),
-            "reviewed NSS SR commit required")
-    version = record.get("version")
-    require(version == manifest.get("version"), "NSS SR version differs from release")
-    assets = record.get("assets")
-    require(isinstance(assets, dict) and set(assets) == {"darwin-arm64", "win32-x64", "win32-arm64"},
-            "NSS SR requires release assets on all alpha platforms")
-    for pin in assets.values():
-        require(isinstance(pin, dict) and set(pin) == {"sha256", "size"}
-                and isinstance(pin["sha256"], str) and bool(re.fullmatch(r"[0-9a-f]{64}", pin["sha256"]))
-                and type(pin["size"]) is int and 0 < pin["size"] <= 96 * 1024 * 1024,
-                "invalid NSS SR native asset pin")
-    require(load_json(plugin_root / "runtime-config.json", root)
-            == {"name": "nssud-sk", "version": version, "assets": assets},
-            "NSS SR runtime config differs from the release ledger")
-    claude = load_json(plugin_root / ".claude-plugin/plugin.json", root)
-    expected = {"nssud_sk": {"command": "node", "args": ["scripts/run.mjs"],
-                            "cwd": ".", "startup_timeout_sec": 150}}
-    require(manifest.get("mcpServers") == claude.get("mcpServers") == "./.mcp.json"
-            and load_json(plugin_root / ".mcp.json", root) == {"mcpServers": expected}
-            and (plugin_root / "scripts/run.mjs").is_file(),
-            "NSS SR requires the pinned stdio launcher")
-
-
 def validate_plugin(entry: dict, plugin_root: Path, root: Path) -> dict:
     manifest_path = plugin_root / ".codex-plugin" / "plugin.json"
     manifest = load_json(manifest_path, root)
@@ -206,10 +178,6 @@ def validate_plugin(entry: dict, plugin_root: Path, root: Path) -> dict:
         records = load_json(root / 'releases.json', root)['releases']
         record = next((r for r in records if r['name'] == 'kataster-sk'), {})
         validate_kataster_launcher(record, plugin_root, manifest, root)
-    elif entry["name"] == "nssud-sk":
-        records = load_json(root / "releases.json", root)["releases"]
-        record = next((r for r in records if r["name"] == "nssud-sk"), {})
-        validate_nssud_launcher(record, plugin_root, manifest, root)
     elif 'mcpServers' in manifest:
         specs = load_json(root / 'runtime-packages.json', root)
         name = entry['name']
@@ -342,7 +310,7 @@ def validate_catalogs(root: Path) -> int:
     ledger = load_json(root / "releases.json", root)
     records = ledger.get("releases", [])
     require(isinstance(records, list), "releases must be an array")
-    runtimes = [r for r in records if r.get("distribution") != "selfhost-skill" and r.get("name") not in {"kataster-sk", "nssud-sk"}]
+    runtimes = [r for r in records if r.get("distribution") != "selfhost-skill" and r.get("name") != "kataster-sk"]
     require(len(runtimes) == 15, "15 reviewed organization records required")
     by_name = {r["name"]: r for r in records}
     require(len(by_name) == len(records), "duplicate release names")
@@ -462,7 +430,7 @@ def validate_public_tree(root: Path) -> None:
         # documentation hosts and use property names that end like a private TLD. The exemption applies
         # only to these exact reviewed bytes; any edit or rebuild is scanned again. Private-network
         # addresses and secret signatures are still scanned in every file.
-        bundled_third_party = {'plugins/orsr/runtime/THIRD_PARTY_NOTICES.md': '6946ca23ba473a09a4a9f10c4b5e3f915ab823897c2568abbd9d14297eceea2a', 'plugins/judikaty/runtime/THIRD_PARTY_NOTICES.md': '927639f896e7928d369b1ef10d285bf4eae3e7faa9629a0783b92eb18a5d6502', 'plugins/kalkulacky/runtime/THIRD_PARTY_NOTICES.md': '722b5582aa5c75a8bf8ad75b710ec7dbf466a963e41d8c2f0e05bc788f77dd84', 'plugins/ruz/runtime/THIRD_PARTY_NOTICES.md': '7e03dcfcb99a2eafc49e4194b1164ae4ae1cd79aa589066b01e672608843e459', 'plugins/rpo/runtime/THIRD_PARTY_NOTICES.md': 'fc91f1bb14589e4a0834f211e7c67c2e5cbc5907b3327e2d6bafd80b863bfa5d', 'plugins/slovlex/runtime/THIRD_PARTY_NOTICES.md': '74aca54b4711342d160df42d891863e21331bee6fa8e50bed942cb7a13f8953f', 'plugins/orsr/runtime/dist/server.js': '9b0443d0d07ddf293b0a7d2be027ed935b9212f9a91b0791b679365850846865', 'plugins/judikaty/runtime/dist/src/server/index.js': 'e6d1b19b14bbee16b3b1f8b757a7aa935a3d086cc10dd2a2c97eee44cad91099', 'plugins/kalkulacky/runtime/dist/src/server.js': '1f26c234761100e97f189128a687f4348546b28b3b1531c8031632db272d9de5', 'plugins/ruz/runtime/dist/server.js': '47b9b010c746366fa78ea8065ec1ce3a852cdcf57a1808ff4c556bb981a84e21', 'plugins/rpo/runtime/dist/server.js': 'a8c9439520fa8033888fda61cf7c3cd96f0846e25e59b468b5316d2f62441ecf', 'plugins/slovlex/runtime/dist/index.js': '5247e54b4c9106c4eabb9e82c654b53e68b002ffbb1481438f5ca75f6dd6da1c', 'plugins/slovlex/runtime/dist/pdf.worker.mjs': '044d2faff688e8502bdfa8e91222dc2420443f9a35f5d9a8ed06d9de6c39bb28'}
+        bundled_third_party = {'plugins/orsr/runtime/THIRD_PARTY_NOTICES.md': '6946ca23ba473a09a4a9f10c4b5e3f915ab823897c2568abbd9d14297eceea2a', 'plugins/judikaty/runtime/THIRD_PARTY_NOTICES.md': '927639f896e7928d369b1ef10d285bf4eae3e7faa9629a0783b92eb18a5d6502', 'plugins/kalkulacky/runtime/THIRD_PARTY_NOTICES.md': '722b5582aa5c75a8bf8ad75b710ec7dbf466a963e41d8c2f0e05bc788f77dd84', 'plugins/ruz/runtime/THIRD_PARTY_NOTICES.md': '7e03dcfcb99a2eafc49e4194b1164ae4ae1cd79aa589066b01e672608843e459', 'plugins/rpo/runtime/THIRD_PARTY_NOTICES.md': 'fc91f1bb14589e4a0834f211e7c67c2e5cbc5907b3327e2d6bafd80b863bfa5d', 'plugins/slovlex/runtime/THIRD_PARTY_NOTICES.md': '74aca54b4711342d160df42d891863e21331bee6fa8e50bed942cb7a13f8953f', 'plugins/orsr/runtime/dist/server.js': '9b0443d0d07ddf293b0a7d2be027ed935b9212f9a91b0791b679365850846865', 'plugins/judikaty/runtime/dist/src/server/index.js': 'f8f8e85abe301107ec45a08a4317695c39f64876601d3648fa540d5d94222afe', 'plugins/kalkulacky/runtime/dist/src/server.js': '1f26c234761100e97f189128a687f4348546b28b3b1531c8031632db272d9de5', 'plugins/ruz/runtime/dist/server.js': '47b9b010c746366fa78ea8065ec1ce3a852cdcf57a1808ff4c556bb981a84e21', 'plugins/rpo/runtime/dist/server.js': 'a8c9439520fa8033888fda61cf7c3cd96f0846e25e59b468b5316d2f62441ecf', 'plugins/slovlex/runtime/dist/index.js': '5247e54b4c9106c4eabb9e82c654b53e68b002ffbb1481438f5ca75f6dd6da1c', 'plugins/slovlex/runtime/dist/pdf.worker.mjs': '044d2faff688e8502bdfa8e91222dc2420443f9a35f5d9a8ed06d9de6c39bb28'}
         bundled_exact = bundled_third_party.get(relative.as_posix()) == hashlib.sha256(path.read_bytes()).hexdigest()
         for match in URL.finditer('' if bundled_exact else text):
             # XML namespace identifiers are not remote image/service URLs.

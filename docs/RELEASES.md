@@ -46,7 +46,3 @@ The former CRZ-only release path (`release_crz.py`, `package_crz.py` and the **P
 The LAWOSS desktop app installs a Node plugin only when every file matches `/(?:\.(?:json|js|mjs|cjs|md)|(?:^|\/)LICENSE)$/`, it has at most 128 files and no `..`, empty or backslash path segments. `scripts/validate.py` (`APP_INSTALLER_FILE`) and `scripts/package_runtime.py` enforce this for every directory under `plugins/`; a packaged runtime therefore ships its third-party notices as `THIRD_PARTY_NOTICES.md`. The app additionally refuses files over 1 MiB and plugins over 8 MiB. That limit is not enforced here yet because the bundled judikaty, orsr, rpo, ruz and slovlex runtimes exceed it.
 
 A bundle is reproducible only with the esbuild that built it. The packager uses `ESBUILD_BINARY`, else the source build's own esbuild. Bundles built before 15 November 2026 (kalkulacky, orsr, ruz) used esbuild 0.27.2; rebuild them with `ESBUILD_BINARY` pointing to that version, or record the bundle change and renew its reviewed digest in `scripts/validate.py`.
-
-## NSS SR native editions
-
-The `nssud-sk` plugin pins the public `mcp-nssud` source revision and the three executables from an immutable GitHub release. The source workflow publishes `native-assets.json` with the commit, version, sizes and SHA-256 digests. Update `releases.json` and the plugin's `runtime-config.json` together from this record. Run `python3 scripts/check_nssud_release.py` and test a clean launch before merging.

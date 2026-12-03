@@ -115,9 +115,9 @@ REPLACEMENTS = {
          "správcu servera."),
     ],
     "judikaty-sudne-rozhodnutia": [
-        ("4. **Na dlhý text:** `get_decision_markdown_by_reference` po oknách — opakované volanie\n"
+        ("5. **Na dlhý text:** `get_decision_markdown_by_reference` po oknách — opakované volanie\n"
          "   `export_decision_markdown` na celé znenie stojí toľko, čo celý dokument.",
-         "4. **Na dlhý text:** `get_decision_markdown_by_reference` po oknách; celé znenie\n"
+         "5. **Na dlhý text:** `get_decision_markdown_by_reference` po oknách; celé znenie\n"
          "   naraz zbytočne míňa kontext."),
         ("vrátia `availability.status: \"not_available_on_this_installation\"`, `manage_watchlist list`\n"
          "  `treatmentAvailability.status` a pri položke `treatmentStatus` s tou istou hodnotou —",
