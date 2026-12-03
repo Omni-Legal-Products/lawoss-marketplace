@@ -1,8 +1,8 @@
 {
   "plugin": "judikaty",
   "plugin_version": "1.3.0",
-  "catalog_commit": "f00b708a68d492ef5847d5ecd2bf4ad846006f88",
+  "catalog_commit": "d85b3ffa8e4fa96e31c488b6af5b2c7aebbf41e2",
   "source_repository": "Omni-Legal-Products/mcp-judikaty-sk",
-  "source_commit": "47953d0a6f5794e24032b3605c6174f70b21a6be",
-  "runtime_manifest_sha256": "2e084fe532750052ca2042b78b87e8b68673ac3ed8ce838e37fbdfaa0b0fbee4"
+  "source_commit": "e248a7f6c12836c823c78a6bdda01193b4f15049",
+  "runtime_manifest_sha256": "049536fd696eb9ff3087131ae4a0a5350bce8611312d82928f3ff6439571d6cd"
 }

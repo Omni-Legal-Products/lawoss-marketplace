@@ -26,4 +26,4 @@ Refresh the marketplace with `codex plugin marketplace upgrade lawoss`, then rei
 
 ## Provenance
 
-Built from [reviewed organization source](https://github.com/Omni-Legal-Products/mcp-judikaty-sk/tree/47953d0a6f5794e24032b3605c6174f70b21a6be), revision `47953d0a6f5794e24032b3605c6174f70b21a6be`. Runtime file hashes and the configuration hash are recorded in runtime/provenance.json. [License and attribution](LICENSE) are preserved. Build checks do not establish source freshness or legal correctness.
+Built from [reviewed organization source](https://github.com/Omni-Legal-Products/mcp-judikaty-sk/tree/e248a7f6c12836c823c78a6bdda01193b4f15049), revision `e248a7f6c12836c823c78a6bdda01193b4f15049`. Runtime file hashes and the configuration hash are recorded in runtime/provenance.json. [License and attribution](LICENSE) are preserved. Build checks do not establish source freshness or legal correctness.
