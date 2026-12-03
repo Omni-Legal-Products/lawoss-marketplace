@@ -1,6 +1,6 @@
 {
   "repository": "Omni-Legal-Products/mcp-judikaty-sk",
-  "commit": "0a0dc2e1623e0f73c4d5c2161665e4d31b0c5e54",
+  "commit": "af176ce8e2af168b25529378d7aefc3a837cf3d5",
   "configSha256": "d62427978770d6f13ae6422e83e927c5541fe865855c7ba24ef0d69df2f980d7",
   "files": {
     "LICENSE": "9fe478ccbbbbd73394f413ec9cbb23f0655e3419873a81702d6cc0bd981fdbce",
@@ -8,7 +8,7 @@
     "dist/src/domain/relation-labels/tasks/task-appeal-outcome-v4b.json": "ec41aa7b2e6401de9f71cd2b7134c27b14fb529eba10fde18f23085b5d1093c4",
     "dist/src/domain/relation-labels/tasks/task-citation-outcome-v1.json": "5bc3207598fcbbe5d96bc46d3e6dbd83f2e571494b69362ed0933c7de8855c7a",
     "dist/src/domain/relation-labels/tasks/task-citation-role-v2.json": "061fe3800512d4abb53f3f40519019a9bf4d5d6bd1393930fd27ae8152a46cac",
-    "dist/src/server/index.js": "e6d1b19b14bbee16b3b1f8b757a7aa935a3d086cc10dd2a2c97eee44cad91099",
-    "package.json": "9ac277e26a0b3359673695cba575c1e290be8f71485482ce21824826755ec91f"
+    "dist/src/server/index.js": "10549ea8e50f3207705cffaa03745410eeb7778aa0d0524c05aaed5cad3b722c",
+    "package.json": "bcb13222695d8a47f49257c1ab18b4cdaabe416419188042b23b48ab4ddfc21a"
   }
 }

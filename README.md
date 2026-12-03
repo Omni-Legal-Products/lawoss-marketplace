@@ -50,11 +50,24 @@ Podrobnosti: [prvé lokálne nasadenie](docs/local-runtime.md) ·
 
 ## Katalóg
 
-25 pluginov v troch kategóriách. 15 obsahuje lokálny Node MCP, jeden spúšťa Python MCP cez uvx a NSS SR má samostatný lokálny spustiteľný súbor pre alfu. Ostatné sú skilly.
+24 pluginov v troch kategóriách. 15 obsahuje lokálny Node MCP a jeden spúšťa lokálny Python MCP cez uvx. Ostatné sú skilly.
+
+> [!NOTE]
+> **Novinka v `judikaty` 1.3.0: Najvyšší správny súd SR.** Rozhodnutia NSS SR (kasačné
+> sťažnosti, dane, azyl, sociálne a ďalšie správne veci) sú teraz priamo v plugine `judikaty`,
+> s ECLI, IČS, právnou vetou a textom z oficiálneho PDF. Plugin ich číta naživo z portálu
+> nssud.sk v tom istom lokálnom procese, bez ďalšieho servera či indexu. Stačí
+> aktualizovať `judikaty`. Samostatný alfa plugin `nssud-sk` bol preto z katalógu stiahnutý;
+> ak ho máte nainštalovaný, odinštalujte ho, aby agent nemal dva nástroje na to isté.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lawoss-marketplace-judikaty-dark.png">
+  <img src="docs/assets/lawoss-marketplace-judikaty.png" alt="Judikáty SR: agent sa cez stdio pripája na jeden lokálny proces judikaty 1.3.0, ktorý cez HTTPS číta okresné a krajské súdy, Najvyšší súd SR, novo Najvyšší správny súd SR a Ústavný súd SR; voliteľný lokálny index NSS SR zatiaľ neobsahuje" width="100%">
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lawoss-marketplace-catalog-dark.png">
-  <img src="docs/assets/lawoss-marketplace-catalog.png" alt="Mapa katalógu: pätnásť pluginov pre Slovensko, päť pre Česko a tri všeobecné, s vyznačením lokálneho MCP a základných balíkov" width="100%">
+  <img src="docs/assets/lawoss-marketplace-catalog.png" alt="Mapa katalógu: šestnásť pluginov pre Slovensko, päť pre Česko a tri všeobecné, s vyznačením lokálneho MCP, základných balíkov a pluginu judikaty, ktorý v 1.3.0 pridal NSS SR" width="100%">
 </picture>
 
 ### Slovensko
@@ -63,8 +76,7 @@ Podrobnosti: [prvé lokálne nasadenie](docs/local-runtime.md) ·
 |---|---|---|
 | [`slovlex`](plugins/slovlex/README.md) | MCP + skill + CLI | slovenské právne predpisy zo Slov-Lexu, znenie k dátumu, dôvodové správy |
 | [`orsr`](plugins/orsr/README.md) | MCP + skill + CLI | verejné údaje Obchodného registra SR |
-| [`judikaty`](plugins/judikaty/README.md) | MCP + skill + CLI | rozhodnutia slovenských súdov, NS SR a ÚS SR |
-| [`nssud-sk`](plugins/nssud-sk/README.md) | MCP + skill | rozhodnutia Najvyššieho správneho súdu SR z oficiálneho portálu |
+| [`judikaty`](plugins/judikaty/README.md) | MCP + skill + CLI | rozhodnutia okresných a krajských súdov, NS SR, NSS SR a ÚS SR v jednom vyhľadávaní |
 | [`kalkulacky`](plugins/kalkulacky/README.md) | MCP + skill + CLI | súdne poplatky, trovy konania, úroky z omeškania, lehoty |
 | [`ruz`](plugins/ruz/README.md) | MCP + skill + CLI | účtovné závierky slovenských firiem |
 | [`rpo`](plugins/rpo/README.md) | MCP + skill + CLI | identifikačné údaje právnických osôb |
@@ -217,7 +229,8 @@ kto ho prevádzkuje.
 
 Editovateľné zdroje diagramov: [distribúcia](docs/diagrams/lawoss-marketplace-distribution.html) ·
 [mapa katalógu](docs/diagrams/lawoss-marketplace-catalog.html) ·
-[lokálne alebo vlastný server](docs/diagrams/lawoss-marketplace-modes.html)
+[lokálne alebo vlastný server](docs/diagrams/lawoss-marketplace-modes.html) ·
+[judikáty SR](docs/diagrams/lawoss-marketplace-judikaty.html)
 
 ## Licencia
 

@@ -52807,17 +52807,17 @@ var require_core = __commonJS({
         metaSchema = JSON.parse(JSON.stringify(metaSchema));
         for (const jsonPointer of keywordsJsonPointers) {
           const segments = jsonPointer.split("/").slice(1);
-          let keywords = metaSchema;
+          let keywords2 = metaSchema;
           for (const seg of segments)
-            keywords = keywords[seg];
+            keywords2 = keywords2[seg];
           for (const key in rules) {
             const rule = rules[key];
             if (typeof rule != "object")
               continue;
             const { $data } = rule.definition;
-            const schema = keywords[key];
+            const schema = keywords2[key];
             if ($data && schema)
-              keywords[key] = schemaOrData(schema);
+              keywords2[key] = schemaOrData(schema);
           }
         }
         return metaSchema;
@@ -57225,6 +57225,19 @@ function getProviderCapabilities(provider) {
         identityResolution: true,
         autocomplete: true
       };
+    case "nssud":
+      return {
+        search: true,
+        detail: true,
+        text: true,
+        document: true,
+        lawSearch: false,
+        slovlexContext: true,
+        recentPolling: false,
+        courtSearch: false,
+        identityResolution: true,
+        autocomplete: true
+      };
     case "ustavny":
       return {
         search: true,
@@ -57264,6 +57277,18 @@ function getProviderCoverageProfile(provider) {
           "Best source for Najvy\u0161\u0161\xED s\xFAd SR full-text retrieval.",
           "Search is narrower in court coverage but stronger in inline text availability.",
           "This is the most reliable provider in the current MCP for direct Supreme Court lookup."
+        ]
+      };
+    case "nssud":
+      return {
+        courts: ["Najvy\u0161\u0161\xED spr\xE1vny s\xFAd Slovenskej republiky"],
+        textAvailability: "pdf_extract",
+        documentAvailability: "common",
+        historicalCoverage: "partial",
+        notes: [
+          "Official NSS SR portal search (since the court was established on 1 August 2021), with ECLI, I\u010CS, first-instance court and legal sentences.",
+          "Decision text is extracted from the official PDF; PDF links expire about 12 hours after a search.",
+          "Older administrative-law cassation decisions of the Najvy\u0161\u0161\xED s\xFAd SR (before August 2021) are covered by provider nsud, not nssud."
         ]
       };
     case "ustavny":
@@ -61246,6 +61271,15 @@ function buildSourceProvenance(input2) {
         fallbackSuggested: false,
         fallbackReason: null
       };
+    case "nssud":
+      return {
+        originSystem: "Najvyssi spravny sud SR official portal API",
+        originType: "official_api",
+        official: true,
+        collection: "nssud decisions portal",
+        fallbackSuggested: input2.availability.status === "metadata_only",
+        fallbackReason: input2.availability.status === "metadata_only" ? "The NSS SR portal listed this decision without a PDF; the full text may only be available on request from the court." : null
+      };
     case "ustavny":
       return {
         originSystem: "Ustavny sud SR DMS API",
@@ -61850,6 +61884,617 @@ var init_provider = __esm({
   }
 });
 
+// dist/src/providers/nssud/mapper.js
+function nssudDecisionPageUrl(ecli) {
+  return `${NSSUD_PORTAL_URL}/rozhodovacia-cinnost/?ecli=${ecli}`;
+}
+function clean(value) {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+}
+function parseNssudDate(value) {
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(value?.trim() ?? "");
+  return match?.[1] ?? null;
+}
+function toNssudFilterDate(isoDate) {
+  const [year, month, day] = isoDate.split("-");
+  return `${day}.${month}.${year}`;
+}
+function nssudPravnaVeta(item) {
+  return clean(item.ZR_pravna_veta) ?? clean(item.pravna_veta);
+}
+function keywords(item) {
+  const merged = [...item.keywords_clean ?? [], ...item.hesla_pre_evidenciu ?? []];
+  return [...new Set(merged.map((entry) => entry.trim()).filter(Boolean))];
+}
+function nssudCitedRegulationLabels(item) {
+  const labels = [
+    item.rozhodnutie_vydane_podla,
+    item.dotknute_hmotnopravne_ustanovenia,
+    item.dotknute_procesnopravne_ustanovenia
+  ].map(clean).filter((label) => label !== null);
+  return [...new Set(labels)];
+}
+function hasDocument(item) {
+  return Boolean(clean(item.pdf_url)) || (item.pdf_size_bytes ?? 0) > 0;
+}
+function availabilityFor(item, textContent) {
+  const completeness = textContent ? "metadata_text_document" : hasDocument(item) ? "metadata_document" : "metadata";
+  return {
+    completeness,
+    availability: buildSourceAvailability(completeness, textContent ? "pdf_extract" : hasDocument(item) ? "pdf_extract" : "none")
+  };
+}
+function metadataNotes(item) {
+  const notes = [];
+  if (item.is_zbierkove) {
+    notes.push(`Published in the official NSS SR collection${clean(item.ZR_znacka) ? ` as ${clean(item.ZR_znacka)}` : ""}.`);
+  }
+  if (item.has_rsos) {
+    notes.push("The decision has a separate (dissenting) opinion of a judge.");
+  }
+  if (item.is_preskumane_us) {
+    notes.push(`Reviewed by the Constitutional Court${clean(item.us_spis) ? ` (${clean(item.us_spis)})` : ""}.`);
+  }
+  if (clean(item.pdf_url)) {
+    notes.push(NSSUD_PDF_LINK_NOTE);
+  }
+  return notes;
+}
+function mapNssudDecisionSummary(item, retrievedAt = (/* @__PURE__ */ new Date()).toISOString()) {
+  const { completeness, availability } = availabilityFor(item, null);
+  const dateIssued = parseNssudDate(item.datumrozhodnutia);
+  const spis = clean(item.spis);
+  return {
+    provider: "nssud",
+    providerId: item.ecli,
+    ecli: item.ecli,
+    courtName: NSSUD_COURT_NAME,
+    courtId: null,
+    courtType: NSSUD_COURT_TYPE,
+    spisovaZnacka: spis,
+    identifikacneCisloSpisu: clean(item.ics),
+    decisionForm: clean(item.forma),
+    decisionNature: clean(item.sposobvybavenia) ? [clean(item.sposobvybavenia)] : [],
+    dateIssued,
+    judgeName: null,
+    legalAreas: [],
+    legalSubAreas: keywords(item),
+    title: spis ? `${clean(item.forma) ?? "Rozhodnutie"} NSS SR ${spis}` : `Rozhodnutie NSS SR ${item.ecli}`,
+    summary: nssudPravnaVeta(item),
+    documentUrl: clean(item.pdf_url),
+    sourceUrl: nssudDecisionPageUrl(item.ecli),
+    updatedAt: null,
+    retrievedAt,
+    sourceAvailability: availability,
+    sourceProvenance: buildSourceProvenance({ provider: "nssud", availability, dateIssued }),
+    sourceCompleteness: completeness,
+    availabilityNotes: [
+      ...buildAvailabilityNotes({ ...availability, provider: "nssud" }),
+      ...metadataNotes(item)
+    ],
+    normalizationConfidence: spis && dateIssued ? "high" : "medium"
+  };
+}
+function mapNssudDecisionDetail(input2) {
+  const { item } = input2;
+  const { completeness, availability } = availabilityFor(item, input2.textContent);
+  const dateIssued = parseNssudDate(item.datumrozhodnutia);
+  const retrievedAt = input2.retrievedAt ?? (/* @__PURE__ */ new Date()).toISOString();
+  const citedRegulations = nssudCitedRegulationLabels(item).map((label) => ({
+    label,
+    url: null,
+    slovLexLawId: null,
+    slovLexAnchor: null
+  }));
+  return {
+    provider: "nssud",
+    providerId: item.ecli,
+    ecli: item.ecli,
+    court: { id: null, name: NSSUD_COURT_NAME, type: NSSUD_COURT_TYPE, address: null },
+    judge: { id: null, name: null },
+    spisovaZnacka: clean(item.spis),
+    identifikacneCisloSpisu: clean(item.ics),
+    dateIssued,
+    decisionForm: clean(item.forma),
+    decisionNature: clean(item.sposobvybavenia) ? [clean(item.sposobvybavenia)] : [],
+    legalAreas: [],
+    legalSubAreas: keywords(item),
+    merit: nssudPravnaVeta(item),
+    textContent: input2.textContent,
+    document: {
+      name: `${item.ecli.replace(/[:]/g, "_")}.pdf`,
+      extension: "PDF",
+      sizeBytes: item.pdf_size_bytes ?? null,
+      url: clean(item.pdf_url)
+    },
+    citedRegulations,
+    relatedCase: {
+      originalCourt: clean(item.sud1stupna),
+      originalCaseRef: clean(item.spis1stupna)
+    },
+    source: { provider: "nssud", retrievedAt, sourceUrl: nssudDecisionPageUrl(item.ecli) },
+    sourceAvailability: availability,
+    sourceProvenance: buildSourceProvenance({ provider: "nssud", availability, dateIssued }),
+    sourceCompleteness: completeness,
+    availabilityNotes: [
+      ...buildAvailabilityNotes({ ...availability, provider: "nssud" }),
+      ...input2.contentError ? [`nssud text could not be extracted: ${input2.contentError}`] : [],
+      ...metadataNotes(item)
+    ],
+    normalizationConfidence: clean(item.spis) && dateIssued ? "high" : "medium"
+  };
+}
+function mapNssudRelatedSlovlexContext(item) {
+  return {
+    decision: {
+      provider: "nssud",
+      providerId: item.ecli,
+      ecli: item.ecli,
+      courtName: NSSUD_COURT_NAME,
+      spisovaZnacka: clean(item.spis),
+      dateIssued: parseNssudDate(item.datumrozhodnutia)
+    },
+    citedRegulations: nssudCitedRegulationLabels(item).map((label) => ({ label, url: null }))
+  };
+}
+function mapNssudResolvedIdentity(item, notes = []) {
+  return {
+    matched: Boolean(item),
+    provider: item ? "nssud" : null,
+    providerId: item?.ecli ?? null,
+    ecli: item?.ecli ?? null,
+    spisovaZnacka: item ? clean(item.spis) : null,
+    sourceUrl: item ? nssudDecisionPageUrl(item.ecli) : null,
+    notes
+  };
+}
+var NSSUD_COURT_NAME, NSSUD_COURT_TYPE, NSSUD_PORTAL_URL, NSSUD_PDF_LINK_NOTE;
+var init_mapper2 = __esm({
+  "dist/src/providers/nssud/mapper.js"() {
+    "use strict";
+    init_source_availability();
+    init_source_provenance();
+    NSSUD_COURT_NAME = "Najvy\u0161\u0161\xED spr\xE1vny s\xFAd Slovenskej republiky";
+    NSSUD_COURT_TYPE = "Najvy\u0161\u0161\xED spr\xE1vny s\xFAd SR";
+    NSSUD_PORTAL_URL = "https://www.nssud.sk";
+    NSSUD_PDF_LINK_NOTE = "nssud PDF links are signed and expire about 12 hours after the search; use get_decision_text with the ECLI instead of storing the link.";
+  }
+});
+
+// dist/src/providers/nssud/schemas.js
+var nullableString, stringList, NssudDecisionItemSchema, NssudSearchResponseSchema;
+var init_schemas5 = __esm({
+  "dist/src/providers/nssud/schemas.js"() {
+    "use strict";
+    init_v4();
+    nullableString = string2().nullable().optional();
+    stringList = preprocess((value) => Array.isArray(value) ? value.filter((entry) => typeof entry === "string") : [], array(string2()));
+    NssudDecisionItemSchema = object({
+      ecli: string2().min(1),
+      spis: nullableString,
+      spis1stupna: nullableString,
+      ics: nullableString,
+      senat: nullableString,
+      datumrozhodnutia: nullableString,
+      sud1stupna: nullableString,
+      forma: nullableString,
+      sposobvybavenia: nullableString,
+      pravna_veta: nullableString,
+      ZR_pravna_veta: nullableString,
+      ZR_znacka: nullableString,
+      pdf_size_bytes: number2().nullable().optional(),
+      pdf_zr_size_bytes: number2().nullable().optional(),
+      us_spis: nullableString,
+      hesla_pre_evidenciu: stringList.optional(),
+      keywords_clean: stringList.optional(),
+      rozhodnutie_vydane_podla: nullableString,
+      dotknute_hmotnopravne_ustanovenia: nullableString,
+      dotknute_procesnopravne_ustanovenia: nullableString,
+      is_zbierkove: boolean2().nullable().optional(),
+      is_preskumane_us: boolean2().nullable().optional(),
+      has_rsos: boolean2().nullable().optional(),
+      pdf_url: nullableString,
+      pdf_zr_url: nullableString
+    });
+    NssudSearchResponseSchema = object({
+      items: array(unknown()).default([]),
+      page: number2().int().optional(),
+      perPage: number2().int().optional(),
+      total: number2().int().nonnegative().default(0),
+      hasMore: boolean2().optional(),
+      timed_out: boolean2().optional()
+    });
+  }
+});
+
+// dist/src/providers/nssud/client.js
+function isNssudEcli(value) {
+  return ECLI_PATTERN.test(value?.trim() ?? "");
+}
+function single(label, value) {
+  return { type: "single", label, values: [value], raw: [value] };
+}
+function buildNssudFilters(input2) {
+  const filters = {};
+  const query = input2.query?.trim();
+  if (query && isNssudEcli(query) && !input2.ecli) {
+    filters.ecli = single("ECLI", query);
+  } else if (query) {
+    filters.full_text = single("Fulltext", query);
+  }
+  if (input2.ecli?.trim()) {
+    filters.ecli = single("ECLI", input2.ecli.trim());
+  }
+  if (input2.spisovaZnacka?.trim()) {
+    const spis = input2.spisovaZnacka.trim();
+    filters.spis_znacka = { type: "multi", label: "Spisov\xE1 zna\u010Dka", values: [spis], raw: [spis] };
+  }
+  if (input2.identifikacneCisloSpisu?.trim()) {
+    filters.ics = single("I\u010CS", input2.identifikacneCisloSpisu.trim());
+  }
+  if (input2.dateFrom) {
+    filters.date_from = single("D\xE1tum rozhodnutia od", toNssudFilterDate(input2.dateFrom));
+  }
+  if (input2.dateTo) {
+    filters.date_to = single("D\xE1tum rozhodnutia do", toNssudFilterDate(input2.dateTo));
+  }
+  return filters;
+}
+function planNssudPage(offset, limit) {
+  if (offset % limit === 0) {
+    return { page: offset / limit + 1, perPage: limit, skip: 0 };
+  }
+  if (offset + limit > NSSUD_MAX_PAGE_SIZE) {
+    throw new RangeError(`nssud supports offsets that are a multiple of limit, or offset+limit <= ${NSSUD_MAX_PAGE_SIZE}; got offset=${offset}, limit=${limit}.`);
+  }
+  return { page: 1, perPage: offset + limit, skip: offset };
+}
+function normalizeSpis(value) {
+  return (value ?? "").normalize("NFC").replace(/\s+/g, "").toLocaleLowerCase("sk");
+}
+function verifyExactFilters(items, filters) {
+  const ecli = filters.ecli?.raw[0];
+  const spis = filters.spis_znacka?.raw[0];
+  const ics = filters.ics?.raw[0];
+  const from = filters.date_from ? parseNssudDate(isoFromFilterDate(filters.date_from.raw[0])) : null;
+  const to = filters.date_to ? parseNssudDate(isoFromFilterDate(filters.date_to.raw[0])) : null;
+  return items.filter((item) => {
+    if (ecli && item.ecli.toUpperCase() !== ecli.toUpperCase())
+      return false;
+    if (spis && !isSpisMatch(item, spis))
+      return false;
+    if (ics && (item.ics ?? "").trim() !== ics)
+      return false;
+    const date5 = parseNssudDate(item.datumrozhodnutia);
+    if ((from || to) && !date5)
+      return false;
+    if (from && date5 && date5 < from)
+      return false;
+    if (to && date5 && date5 > to)
+      return false;
+    return true;
+  });
+}
+function isSpisMatch(item, spis) {
+  const wanted = normalizeSpis(spis);
+  return normalizeSpis(item.spis) === wanted || normalizeSpis(item.spis1stupna) === wanted;
+}
+function isoFromFilterDate(value) {
+  const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value ?? "");
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : null;
+}
+function isNssudPdfUrl(value) {
+  try {
+    const url2 = new URL(value ?? "");
+    return url2.protocol === "https:" && url2.hostname === "www.nssud.sk" && url2.pathname.startsWith(NSSUD_PDF_PATH_PREFIX);
+  } catch {
+    return false;
+  }
+}
+function pdfFileName(ecli) {
+  return `${ecli.replace(/:/g, "_")}.pdf`;
+}
+async function loadPdfText(url2, fileName) {
+  const downloaded = await downloadPdfToCache({ provider: "nssud", url: url2, preferredFileName: fileName });
+  try {
+    const text = await extractPdfText(downloaded.savedPath);
+    if (!text.trim()) {
+      throw new Error("The official NSS SR PDF contains no extractable text.");
+    }
+    return text;
+  } finally {
+    await removeCachedPdf(downloaded.savedPath);
+  }
+}
+var NSSUD_API_BASE, NSSUD_SEARCH_URL, NSSUD_HEALTH_URL, NSSUD_HEALTH_TIMEOUT_MS, NSSUD_PDF_PATH_PREFIX, NSSUD_MAX_PAGE_SIZE, NSSUD_MIN_FULL_TEXT_LENGTH, ECLI_PATTERN, NssudQuerySyntaxError, NssudClient;
+var init_client2 = __esm({
+  "dist/src/providers/nssud/client.js"() {
+    "use strict";
+    init_pdf();
+    init_http();
+    init_decision_detail_cache();
+    init_mapper2();
+    init_schemas5();
+    NSSUD_API_BASE = "https://www.nssud.sk/wp-json/nssud/v1";
+    NSSUD_SEARCH_URL = `${NSSUD_API_BASE}/rozhodnutia/search`;
+    NSSUD_HEALTH_URL = `${NSSUD_API_BASE}/health/ready`;
+    NSSUD_HEALTH_TIMEOUT_MS = 1e4;
+    NSSUD_PDF_PATH_PREFIX = "/wp-json/nssud/v1/rozhodnutia/pdf/";
+    NSSUD_MAX_PAGE_SIZE = 200;
+    NSSUD_MIN_FULL_TEXT_LENGTH = 4;
+    ECLI_PATTERN = /^ECLI:SK:NSSSR:\d{4}:[0-9A-Za-z.]+$/;
+    NssudQuerySyntaxError = class extends Error {
+      constructor(message) {
+        super(message);
+        this.name = "NssudQuerySyntaxError";
+      }
+    };
+    NssudClient = class {
+      #fetch;
+      #textLoader;
+      constructor(options = {}) {
+        this.#fetch = options.fetchJson ?? fetchJson;
+        this.#textLoader = options.textLoader ?? loadPdfText;
+      }
+      async search(filters, page, perPage, sort = "date_desc") {
+        const fullText = filters.full_text?.raw[0];
+        if (fullText !== void 0 && fullText.length < NSSUD_MIN_FULL_TEXT_LENGTH) {
+          throw new NssudQuerySyntaxError(`nssud full-text search needs at least ${NSSUD_MIN_FULL_TEXT_LENGTH} characters; got "${fullText}".`);
+        }
+        let raw;
+        try {
+          raw = await this.#fetch(NSSUD_SEARCH_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ page, perPage: Math.min(perPage, NSSUD_MAX_PAGE_SIZE), sort, filters, includeTotal: true })
+          });
+        } catch (error62) {
+          if (error62 instanceof HttpError && error62.status === 400 && error62.bodyPreview.includes("invalid_query_syntax")) {
+            throw new NssudQuerySyntaxError("The NSS SR portal rejected the full-text query syntax (operators such as ':' or quotes are not allowed). Rephrase the query, or pass an ECLI via the ecli field.");
+          }
+          throw error62;
+        }
+        const response = NssudSearchResponseSchema.parse(raw);
+        if (response.timed_out) {
+          throw new Error("The NSS SR portal search timed out; results would be incomplete.");
+        }
+        const parsed = response.items.map((item) => NssudDecisionItemSchema.safeParse(item));
+        const valid = parsed.flatMap((result) => result.success ? [result.data] : []);
+        const verified = verifyExactFilters(valid, filters);
+        return {
+          total: response.total,
+          items: verified,
+          droppedItems: parsed.length - valid.length,
+          unverifiedItems: valid.length - verified.length
+        };
+      }
+      async searchDecisions(input2) {
+        const filters = buildNssudFilters(input2);
+        const plan = planNssudPage(input2.offset, input2.limit);
+        const page = await this.search(filters, plan.page, plan.perPage);
+        return { ...page, items: page.items.slice(plan.skip, plan.skip + input2.limit), filters };
+      }
+      /** Exact lookup by ECLI (the provider id). Fresh each time after the short TTL, because PDF links expire. */
+      async getByEcli(ecli) {
+        const id = ecli.trim();
+        if (!isNssudEcli(id)) {
+          return null;
+        }
+        return getDecisionCache("nssud", "detail").getOrLoad(id, async () => {
+          const page = await this.search({ ecli: single("ECLI", id) }, 1, 2);
+          return page.items.length === 1 ? page.items[0] ?? null : null;
+        });
+      }
+      async findBySpisovaZnacka(spisovaZnacka) {
+        const page = await this.search({ spis_znacka: { type: "multi", label: "Spisov\xE1 zna\u010Dka", values: [spisovaZnacka], raw: [spisovaZnacka] } }, 1, 20);
+        const wanted = normalizeSpis(spisovaZnacka);
+        return page.items.filter((item) => normalizeSpis(item.spis) === wanted);
+      }
+      async getDecisionTextContent(ecli) {
+        const item = await this.#requireItem(ecli);
+        const text = await getDecisionCache("nssud", "text").getOrLoad(item.ecli, async () => {
+          if (!isNssudPdfUrl(item.pdf_url)) {
+            throw new Error(`NSS SR decision ${item.ecli} has no official PDF link.`);
+          }
+          return this.#textLoader(item.pdf_url, pdfFileName(item.ecli));
+        });
+        return { item, text };
+      }
+      async getDecisionText(input2) {
+        const { item, text } = await this.getDecisionTextContent(input2.id);
+        return buildTextWindow({
+          provider: "nssud",
+          id: item.ecli,
+          text,
+          offsetChars: input2.offsetChars,
+          maxChars: input2.maxChars,
+          sourceMode: "pdf_extract"
+        });
+      }
+      async downloadDecisionDocument(input2) {
+        const item = await this.#requireItem(input2.id);
+        if (!isNssudPdfUrl(item.pdf_url)) {
+          throw new Error(`NSS SR decision ${item.ecli} has no official PDF link.`);
+        }
+        const fileName = pdfFileName(item.ecli);
+        const downloaded = await downloadPdfToCache({ provider: "nssud", url: item.pdf_url, preferredFileName: fileName });
+        return {
+          provider: "nssud",
+          id: item.ecli,
+          fileName,
+          contentType: "application/pdf",
+          sourceUrl: item.pdf_url,
+          savedPath: downloaded.savedPath,
+          sizeBytes: item.pdf_size_bytes ?? downloaded.sizeBytes
+        };
+      }
+      async getProviderHealth() {
+        try {
+          const response = await fetch(NSSUD_HEALTH_URL, { method: "GET", signal: AbortSignal.timeout(NSSUD_HEALTH_TIMEOUT_MS) });
+          await response.body?.cancel();
+          return response.ok ? { ok: true, notes: ["NSS SR portal API readiness endpoint responded."] } : { ok: false, notes: [`NSS SR portal API readiness endpoint returned HTTP ${response.status}.`] };
+        } catch (error62) {
+          return { ok: false, notes: [`NSS SR portal API is not reachable: ${String(error62)}`] };
+        }
+      }
+      async #requireItem(ecli) {
+        const item = await this.getByEcli(ecli);
+        if (!item) {
+          throw new Error(`No NSS SR decision with ECLI "${ecli}" was found on the official portal.`);
+        }
+        return item;
+      }
+    };
+  }
+});
+
+// dist/src/providers/nssud/provider.js
+function isNssudCourtName(value) {
+  return Boolean(value) && NSSUD_COURT_ALIASES.some((alias) => courtNamesMatch(value, alias));
+}
+var NSSUD_COURT_ALIASES, NssudProvider;
+var init_provider2 = __esm({
+  "dist/src/providers/nssud/provider.js"() {
+    "use strict";
+    init_placeholder();
+    init_court_name_match();
+    init_provider_health();
+    init_client2();
+    init_mapper2();
+    NSSUD_COURT_ALIASES = [NSSUD_COURT_NAME, "Najvy\u0161\u0161\xED spr\xE1vny s\xFAd SR", "Najvy\u0161\u0161\xED spr\xE1vny s\xFAd", "NSS SR", "NSS"];
+    NssudProvider = class extends PlaceholderProvider {
+      #client;
+      constructor(client = new NssudClient()) {
+        super("nssud");
+        this.#client = client;
+      }
+      async searchDecisions(input2) {
+        if (input2.courtName && !isNssudCourtName(input2.courtName)) {
+          return {
+            total: 0,
+            items: [],
+            providerBreakdown: { nssud: 0 },
+            dedupApplied: false,
+            coverageNotes: [
+              `nssud covers only ${NSSUD_COURT_NAME}; the requested courtName ("${input2.courtName}") does not match, so 0 results were returned instead of silently ignoring the filter.`
+            ]
+          };
+        }
+        const retrievedAt = (/* @__PURE__ */ new Date()).toISOString();
+        const page = await this.#client.searchDecisions(input2);
+        const items = page.items.map((item) => mapNssudDecisionSummary(item, retrievedAt));
+        const coverageNotes = [
+          "nssud search uses the official NSS SR portal API (www.nssud.sk), newest decisions first.",
+          "Supported filters: query (full text, min. 4 characters), ecli, spisovaZnacka, identifikacneCisloSpisu and the date range; exact-match filters are re-verified on every returned item."
+        ];
+        if (page.droppedItems > 0) {
+          coverageNotes.push(`${page.droppedItems} nssud record(s) on this page had an unexpected shape and were skipped.`);
+        }
+        let total = page.total;
+        if (page.unverifiedItems > 0) {
+          total = items.length;
+          coverageNotes.push(`nssud returned ${page.unverifiedItems} record(s) that did not match the requested exact filters; they were removed and the upstream total (${page.total}) is not reported as the result count.`);
+        }
+        return { total, items, providerBreakdown: { nssud: items.length }, dedupApplied: false, coverageNotes };
+      }
+      async getDecisionDetail(input2) {
+        const item = await this.#client.getByEcli(input2.id);
+        if (!item) {
+          throw new Error(`No NSS SR decision with ECLI "${input2.id}" was found on the official portal.`);
+        }
+        if (!input2.include.includes("fullText")) {
+          return mapNssudDecisionDetail({ item, textContent: null });
+        }
+        try {
+          const { text } = await this.#client.getDecisionTextContent(item.ecli);
+          return mapNssudDecisionDetail({ item, textContent: text });
+        } catch (error62) {
+          return mapNssudDecisionDetail({ item, textContent: null, contentError: String(error62) });
+        }
+      }
+      async autocompleteDecisions(input2) {
+        const limit = input2.limit ?? 10;
+        const page = await this.#client.searchDecisions({
+          provider: "nssud",
+          query: input2.query,
+          limit,
+          offset: 0,
+          view: "compact"
+        });
+        return {
+          items: page.items.slice(0, limit).map((item) => {
+            const summary = mapNssudDecisionSummary(item);
+            return {
+              provider: "nssud",
+              id: summary.providerId,
+              label: summary.spisovaZnacka ?? summary.providerId,
+              courtName: summary.courtName,
+              decisionForm: summary.decisionForm,
+              ecli: summary.ecli
+            };
+          })
+        };
+      }
+      async resolveDecisionIdentity(input2) {
+        if (input2.provider !== "auto" && input2.provider !== "nssud") {
+          return mapNssudResolvedIdentity(null, ["Requested provider is not nssud."]);
+        }
+        const ecli = input2.ecli ?? (input2.providerId && isNssudEcli(input2.providerId) ? input2.providerId : void 0);
+        if (ecli) {
+          const item = await this.#client.getByEcli(ecli);
+          return item ? mapNssudResolvedIdentity(item) : mapNssudResolvedIdentity(null, ["No matching nssud decision was found."]);
+        }
+        if (input2.spisovaZnacka) {
+          const items = await this.#client.findBySpisovaZnacka(input2.spisovaZnacka);
+          if (items.length === 1) {
+            return mapNssudResolvedIdentity(items[0] ?? null);
+          }
+          if (items.length > 1) {
+            return mapNssudResolvedIdentity(null, [
+              `nssud has ${items.length} decisions under ${input2.spisovaZnacka}: ` + items.map((item) => `${item.ecli} (${item.forma ?? "?"}, ${item.datumrozhodnutia?.slice(0, 10) ?? "?"})`).join("; ") + ". Pass the ECLI to choose one."
+            ]);
+          }
+        }
+        return mapNssudResolvedIdentity(null, ["No matching nssud decision was found."]);
+      }
+      async batchGetDecisionSummaries(input2) {
+        const ids = input2.items.filter((item) => item.provider === "nssud").map((item) => item.id);
+        const summaries = [];
+        for (const id of ids) {
+          const item = await this.#client.getByEcli(id);
+          if (item)
+            summaries.push(mapNssudDecisionSummary(item));
+        }
+        return summaries;
+      }
+      async relatedSlovlexContext(input2) {
+        const item = await this.#client.getByEcli(input2.id);
+        if (!item) {
+          throw new Error(`No NSS SR decision with ECLI "${input2.id}" was found on the official portal.`);
+        }
+        return mapNssudRelatedSlovlexContext(item);
+      }
+      async downloadDecisionDocument(input2) {
+        return this.#client.downloadDecisionDocument(input2);
+      }
+      async getDecisionText(input2) {
+        return this.#client.getDecisionText(input2);
+      }
+      async getProviderHealth() {
+        const health = await this.#client.getProviderHealth();
+        return buildProviderHealth({
+          provider: "nssud",
+          available: health.ok,
+          capabilities: getProviderCapabilities("nssud"),
+          coverage: getProviderCoverageProfile("nssud"),
+          notes: health.notes
+        });
+      }
+    };
+  }
+});
+
 // dist/src/domain/merge.js
 function mergeSearchDecisionResults(results) {
   const seen = /* @__PURE__ */ new Set();
@@ -62050,7 +62695,7 @@ var init_merge = __esm({
 
 // dist/src/providers/nsud/schemas.js
 var NsudDecisionDetailSchema;
-var init_schemas5 = __esm({
+var init_schemas6 = __esm({
   "dist/src/providers/nsud/schemas.js"() {
     "use strict";
     init_v4();
@@ -62282,7 +62927,7 @@ function emptyToNull(value) {
   return value;
 }
 var NSUD_COURT_NAME, NSUD_COURT_TYPE, NSUD_HEADING_MAX_LINES, NSUD_HEADING_FORMS, NSUD_HEADING_STOP;
-var init_mapper2 = __esm({
+var init_mapper3 = __esm({
   "dist/src/providers/nsud/mapper.js"() {
     "use strict";
     init_relation_extractor();
@@ -62309,6 +62954,14 @@ function computeHeadSeedSinceDate() {
   const lookbackMs = NSUD_HEAD_SEED_LOOKBACK_DAYS * 24 * 60 * 60 * 1e3;
   return new Date(Date.now() - lookbackMs).toISOString().slice(0, 10);
 }
+function withTimeout(promise2, ms, message) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message)), ms);
+    timer.unref?.();
+  });
+  return Promise.race([promise2, timeout]).finally(() => clearTimeout(timer));
+}
 function hasRealContent(detail) {
   return Boolean(detail.cislo?.trim() || detail.datum?.trim());
 }
@@ -62324,16 +62977,16 @@ function parseIdList(payload) {
 function toNumericIds(ids) {
   return ids.map((id) => Number.parseInt(id, 10)).filter((id) => Number.isFinite(id) && id > 0);
 }
-var NSUD_API_URL, NSUD_HEAD_PROBE_DEFAULT_MAX_CONSECUTIVE_MISSES, NSUD_HEAD_PROBE_DEFAULT_MAX_STEPS, NSUD_HEAD_PROBE_DEFAULT_THROTTLE_MS, NSUD_HEAD_PROBE_MIN_THROTTLE_MS, NSUD_HEAD_SEED_LOOKBACK_DAYS, NsudClient;
-var init_client2 = __esm({
+var NSUD_API_URL, NSUD_HEAD_PROBE_DEFAULT_MAX_CONSECUTIVE_MISSES, NSUD_HEAD_PROBE_DEFAULT_MAX_STEPS, NSUD_HEAD_PROBE_DEFAULT_THROTTLE_MS, NSUD_HEAD_PROBE_MIN_THROTTLE_MS, NSUD_HEAD_SEED_LOOKBACK_DAYS, NsudClient, NSUD_HEALTH_TIMEOUT_MS;
+var init_client3 = __esm({
   "dist/src/providers/nsud/client.js"() {
     "use strict";
     init_v4();
     init_http();
     init_decision_detail_cache();
     init_pdf();
-    init_schemas5();
-    init_mapper2();
+    init_schemas6();
+    init_mapper3();
     NSUD_API_URL = "https://www.nsud.sk/ws/opendata.php";
     NSUD_HEAD_PROBE_DEFAULT_MAX_CONSECUTIVE_MISSES = 250;
     NSUD_HEAD_PROBE_DEFAULT_MAX_STEPS = 750;
@@ -62718,11 +63371,11 @@ var init_client2 = __esm({
       }
       async getProviderHealth() {
         try {
-          const ids = await this.getLastDecisionIds({
+          const ids = await withTimeout(this.getLastDecisionIds({
             provider: "nsud",
             sinceDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1e3).toISOString().slice(0, 10),
             limit: 1
-          });
+          }), NSUD_HEALTH_TIMEOUT_MS, `NS SR getLastDecision did not answer within ${NSUD_HEALTH_TIMEOUT_MS / 1e3} s.`);
           return {
             ok: ids.length >= 0,
             notes: [`Live getLastDecision reachable. returned=${ids.length}`]
@@ -62735,6 +63388,7 @@ var init_client2 = __esm({
         }
       }
     };
+    NSUD_HEALTH_TIMEOUT_MS = 1e4;
   }
 });
 
@@ -63008,7 +63662,7 @@ function normalizeTargetSearchToken(input2) {
   return `/SK/ZZ/${lawMatch[2]}/${lawMatch[1]}/#paragraf-${paragraphMatch[1].toLowerCase()}`;
 }
 var VERIFIED_IDS_SHOWN, NSUD_LAW_CANDIDATE_BUDGET, NsudProvider;
-var init_provider2 = __esm({
+var init_provider3 = __esm({
   "dist/src/providers/nsud/provider.js"() {
     "use strict";
     init_v4();
@@ -63016,9 +63670,9 @@ var init_provider2 = __esm({
     init_errors4();
     init_court_name_match();
     init_merge();
-    init_client2();
+    init_client3();
     init_provider_health();
-    init_mapper2();
+    init_mapper3();
     init_citations();
     init_law_index_store();
     VERIFIED_IDS_SHOWN = 5;
@@ -63364,7 +64018,7 @@ var init_provider2 = __esm({
 
 // dist/src/providers/ustavny/schemas.js
 var UstavnyStringOrArraySchema, flexString, UstavnyDecisionItemSchema, UstavnySearchResponseSchema, UstavnyContentResponseSchema, UstavnyAccessTokenSchema, UstavnyCodelistResponseSchema;
-var init_schemas6 = __esm({
+var init_schemas7 = __esm({
   "dist/src/providers/ustavny/schemas.js"() {
     "use strict";
     init_v4();
@@ -63587,14 +64241,14 @@ function htmlToPlainText(value) {
   return value.replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 var USTAVNY_BASE_URL, USTAVNY_DOC_TYPE, NEGATIVE_TOKEN_TTL_MS, UstavnyDetailUnavailableError, UstavnyClient;
-var init_client3 = __esm({
+var init_client4 = __esm({
   "dist/src/providers/ustavny/client.js"() {
     "use strict";
     init_pdf();
     init_http();
     init_decision_detail_cache();
     init_form_decision_ingest();
-    init_schemas6();
+    init_schemas7();
     USTAVNY_BASE_URL = "https://www.ustavnysud.sk";
     USTAVNY_DOC_TYPE = "USSR_DECISION_MK";
     NEGATIVE_TOKEN_TTL_MS = 5 * 60 * 1e3;
@@ -64077,12 +64731,12 @@ function buildUstavnyFileName2(spisovaZnacka) {
   return `${spisovaZnacka.replace(/[/:]+/g, "_")}.pdf`;
 }
 var USTAVNY_COURT_NAME, USTAVNY_COURT_TYPE, FILE_CLOSING_DECISION_TYPES, COMPLAINED_PROVISION_PREFIX;
-var init_mapper3 = __esm({
+var init_mapper4 = __esm({
   "dist/src/providers/ustavny/mapper.js"() {
     "use strict";
     init_source_availability();
     init_source_provenance();
-    init_client3();
+    init_client4();
     USTAVNY_COURT_NAME = "\xDAstavn\xFD s\xFAd Slovenskej republiky";
     USTAVNY_COURT_TYPE = "\xDAstavn\xFD s\xFAd SR";
     FILE_CLOSING_DECISION_TYPES = [/^nález$/i, /^uznesenie o odmietnutí/i, /^uznesenie o zastavení/i];
@@ -64092,14 +64746,14 @@ var init_mapper3 = __esm({
 
 // dist/src/providers/ustavny/provider.js
 var UstavnyProvider;
-var init_provider3 = __esm({
+var init_provider4 = __esm({
   "dist/src/providers/ustavny/provider.js"() {
     "use strict";
     init_placeholder();
     init_court_name_match();
     init_provider_health();
-    init_client3();
-    init_mapper3();
+    init_client4();
+    init_mapper4();
     UstavnyProvider = class extends PlaceholderProvider {
       #client;
       constructor(client = new UstavnyClient()) {
@@ -64226,6 +64880,7 @@ function createDefaultProviderRegistry() {
   registry2.register(new JusticeProvider());
   registry2.register(new NsudProvider());
   registry2.register(new UstavnyProvider());
+  registry2.register(new NssudProvider());
   return registry2;
 }
 var InMemoryProviderRegistry;
@@ -64235,6 +64890,7 @@ var init_registry = __esm({
     init_provider();
     init_provider2();
     init_provider3();
+    init_provider4();
     InMemoryProviderRegistry = class {
       #providers = /* @__PURE__ */ new Map();
       register(provider) {
@@ -64267,8 +64923,8 @@ var init_models = __esm({
   "dist/src/domain/models.js"() {
     "use strict";
     init_v4();
-    ProviderIdSchema = _enum2(["justice", "nsud", "ustavny"]);
-    SearchProviderSchema = _enum2(["auto", "justice", "nsud", "ustavny"]);
+    ProviderIdSchema = _enum2(["justice", "nsud", "ustavny", "nssud"]);
+    SearchProviderSchema = _enum2(["auto", "justice", "nsud", "ustavny", "nssud"]);
     SourceCompletenessSchema = _enum2([
       "metadata",
       "metadata_text",
@@ -65486,6 +66142,12 @@ async function resolveByReference(input2, registry2) {
 async function resolveIdentityInAutoMode(input2, registry2, baseProviders) {
   const targets = [...baseProviders];
   const notes = [];
+  if (/^ECLI:SK:NSSSR:/i.test(input2.ecli ?? "")) {
+    const nssud = registry2.get("nssud");
+    if (nssud?.resolveDecisionIdentity) {
+      targets.unshift(nssud);
+    }
+  }
   if (looksLikeConstitutionalCourtReference(input2.ecli ?? input2.spisovaZnacka)) {
     const ustavny = registry2.get("ustavny");
     if (ustavny?.resolveDecisionIdentity) {
@@ -66743,6 +67405,32 @@ var init_search_filter_capabilities = __esm({
         limit: true,
         offset: true,
         view: true
+      },
+      // nssud/client.ts#buildNssudFilters sends full_text, ecli, spis_znacka,
+      // ics and date_from/date_to, each confirmed against the live portal on
+      // 2026-12-03. The client re-verifies ecli, spis_znacka, ics and dates on
+      // every returned item, because the portal ignores an unknown filter key
+      // without an error. forma_rozhodnutia, pravne_oblasti and ustanovenia
+      // exist on the portal but are not wired yet, so those stay false.
+      nssud: {
+        query: true,
+        provider: true,
+        courtId: false,
+        courtType: false,
+        courtName: true,
+        ecli: true,
+        spisovaZnacka: true,
+        identifikacneCisloSpisu: true,
+        dateFrom: true,
+        dateTo: true,
+        legalArea: false,
+        legalSubArea: false,
+        decisionForm: false,
+        decisionNature: false,
+        citedLaw: false,
+        limit: true,
+        offset: true,
+        view: true
       }
     };
   }
@@ -66914,7 +67602,7 @@ var init_nsud_local_date = __esm({
     init_court_name_match();
     init_source_availability();
     init_source_provenance();
-    init_mapper2();
+    init_mapper3();
     init_law_index_store();
     init_normalize();
     init_single();
@@ -67000,6 +67688,91 @@ var init_auto = __esm({
     init_errors4();
     init_normalize();
     init_nsud_local_date();
+  }
+});
+
+// dist/src/tools/search-decisions/nssud-auto.js
+function shouldAddNssudToAuto(input2) {
+  return isNssudCourtName(input2.courtName);
+}
+function withCanonicalNssudCourtName(input2) {
+  return shouldAddNssudToAuto(input2) ? { ...input2, courtName: NSSUD_COURT_NAME } : input2;
+}
+function normalizeSpis2(value) {
+  return (value ?? "").normalize("NFC").replace(/\s+/g, "").toLocaleLowerCase("sk");
+}
+function normalizeForm(value) {
+  return value ? value.normalize("NFC").trim().toLocaleLowerCase("sk") : null;
+}
+function findNssudCounterpart(justiceItem, nssudItems) {
+  if (!isNssudCourtName(justiceItem.courtName) || !justiceItem.spisovaZnacka || !justiceItem.dateIssued) {
+    return null;
+  }
+  const spis = normalizeSpis2(justiceItem.spisovaZnacka);
+  const sameDay = nssudItems.filter((item) => normalizeSpis2(item.spisovaZnacka) === spis && item.dateIssued === justiceItem.dateIssued);
+  if (sameDay.length === 1) {
+    const only = sameDay[0];
+    const justiceForm = normalizeForm(justiceItem.decisionForm);
+    const nssudForm = normalizeForm(only.decisionForm);
+    return justiceForm && nssudForm && justiceForm !== nssudForm ? null : only;
+  }
+  const sameForm = sameDay.filter((item) => normalizeForm(item.decisionForm) !== null && normalizeForm(item.decisionForm) === normalizeForm(justiceItem.decisionForm));
+  return sameForm.length === 1 ? sameForm[0] ?? null : null;
+}
+function mergeNssudIntoAuto(nssud, auto) {
+  const nssudItems = nssud.items.map((item) => ({ ...item }));
+  let merged = 0;
+  const remaining = auto.items.filter((item) => {
+    if (item.provider !== "justice")
+      return true;
+    const counterpart = findNssudCounterpart(item, nssudItems);
+    if (!counterpart)
+      return true;
+    if (!counterpart.identifikacneCisloSpisu && item.identifikacneCisloSpisu) {
+      counterpart.identifikacneCisloSpisu = item.identifikacneCisloSpisu;
+    }
+    merged += 1;
+    return false;
+  });
+  const notes = [...nssud.coverageNotes, ...auto.coverageNotes];
+  if (merged > 0) {
+    notes.push(`${merged} justice record(s) of NSS SR decisions were merged into the matching nssud record(s) (same spisov\xE1 zna\u010Dka and date).`);
+  }
+  return {
+    total: auto.total + nssud.total - merged,
+    items: [...nssudItems, ...remaining],
+    providerBreakdown: { ...auto.providerBreakdown, nssud: nssud.items.length },
+    dedupApplied: auto.dedupApplied || merged > 0,
+    coverageNotes: [...new Set(notes)]
+  };
+}
+async function withNssudLeg(input2, nssud, autoSearch) {
+  const [nssudSettled, autoSettled] = await Promise.allSettled([
+    nssud.searchDecisions({ ...input2, provider: "nssud" }),
+    autoSearch
+  ]);
+  if (autoSettled.status === "rejected") {
+    if (nssudSettled.status === "fulfilled") {
+      return appendCoverageNotes(applyDateRangeGuard(nssudSettled.value, input2, "nssud"), [
+        `Auto search could not retrieve justice/nsud results: ${formatSearchProviderError(autoSettled.reason)}`
+      ]);
+    }
+    throw autoSettled.reason;
+  }
+  if (nssudSettled.status === "rejected") {
+    return appendCoverageNotes(autoSettled.value, [
+      `Auto search could not retrieve nssud results: ${formatSearchProviderError(nssudSettled.reason)}`
+    ]);
+  }
+  return mergeNssudIntoAuto(applyDateRangeGuard(nssudSettled.value, input2, "nssud"), autoSettled.value);
+}
+var init_nssud_auto = __esm({
+  "dist/src/tools/search-decisions/nssud-auto.js"() {
+    "use strict";
+    init_merge();
+    init_mapper2();
+    init_provider2();
+    init_normalize();
   }
 });
 
@@ -67630,7 +68403,7 @@ var init_output = __esm({
     "use strict";
     init_fallback_boundary();
     init_search_filter_capabilities();
-    init_provider2();
+    init_provider3();
     init_presenters();
     init_hydrate();
     init_hydration_date_guard();
@@ -67659,10 +68432,12 @@ async function runSearchDecisionsTool(input2, registry2) {
     if (!justice || !nsud) {
       throw new Error("Auto provider mode requires both justice and nsud providers.");
     }
-    const result2 = appendCoverageNotes(await runAutoSearchDecisions(normalized.input, [
+    const autoSearch = runAutoSearchDecisions(withCanonicalNssudCourtName(normalized.input), [
       { id: "justice", provider: justice },
       { id: "nsud", provider: nsud }
-    ]), extraCoverageNotes);
+    ]);
+    const nssud = shouldAddNssudToAuto(normalized.input) ? registry2.get("nssud") : void 0;
+    const result2 = appendCoverageNotes(nssud ? await withNssudLeg(normalized.input, nssud, autoSearch) : await autoSearch, extraCoverageNotes);
     return buildSearchToolOutput(result2, normalized.input, registry2);
   }
   const providerId = resolveSearchProvider(normalized.input.provider);
@@ -67692,6 +68467,7 @@ var init_search_decisions = __esm({
     init_auto();
     init_normalize();
     init_nsud_local_date();
+    init_nssud_auto();
     init_output();
     init_auto();
     init_normalize();

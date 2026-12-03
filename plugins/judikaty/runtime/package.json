@@ -94,7 +94,7 @@
   "devDependencies": {
     "@types/node": "25.9.12",
     "tsx": "4.23.15",
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   },
   "overrides": {
     "@hono/node-server": "2.1.6",
