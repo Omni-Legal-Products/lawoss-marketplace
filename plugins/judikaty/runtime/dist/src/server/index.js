@@ -57231,7 +57231,7 @@ function getProviderCapabilities(provider) {
         detail: true,
         text: true,
         document: true,
-        lawSearch: false,
+        lawSearch: true,
         slovlexContext: true,
         recentPolling: false,
         courtSearch: false,
@@ -62141,6 +62141,34 @@ function buildNssudFilters(input2) {
   }
   return filters;
 }
+function parseNssudLawItem(input2) {
+  const law = /(\d{1,4})\s*\/\s*(\d{4})/.exec(input2.law);
+  if (!law) {
+    throw new NssudQuerySyntaxError(`nssud law search needs the act as number/year (e.g. "162/2015"); got "${input2.law}".`);
+  }
+  const item = { zakon: `${Number(law[1])}/${law[2]}` };
+  const paragraph = input2.paragraph?.trim();
+  if (!paragraph) {
+    return item;
+  }
+  const paragraf = /^(?:§+\s*)?(\d+[a-z]{0,2})\b/i.exec(paragraph);
+  if (!paragraf) {
+    throw new NssudQuerySyntaxError(`nssud law search could not read the paragraph "${paragraph}"; use e.g. "440" or "\xA7 440 ods. 2".`);
+  }
+  item.paragraf = paragraf[1].toLowerCase();
+  const odsek = /\bods\.?\s*(\d+)/i.exec(paragraph);
+  if (odsek) {
+    item.odsek = Number(odsek[1]);
+  }
+  const pismeno = /\bpísm\.?\s*([a-z]{1,2})\)?/i.exec(paragraph);
+  if (pismeno) {
+    item.pismeno = pismeno[1].toLowerCase();
+  }
+  return item;
+}
+function buildNssudLawFilters(input2) {
+  return { ustanovenia_items: { type: "compound", label: "Ustanovenia", items: [parseNssudLawItem(input2)], mode: "AND" } };
+}
 function planNssudPage(offset, limit) {
   if (offset % limit === 0) {
     return { page: offset / limit + 1, perPage: limit, skip: 0 };
@@ -62247,7 +62275,15 @@ var init_client2 = __esm({
           raw = await this.#fetch(NSSUD_SEARCH_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({ page, perPage: Math.min(perPage, NSSUD_MAX_PAGE_SIZE), sort, filters, includeTotal: true })
+            body: JSON.stringify({
+              page,
+              perPage: Math.min(perPage, NSSUD_MAX_PAGE_SIZE),
+              sort,
+              filters,
+              includeTotal: true,
+              // The portal's form sends the provision filter both inside filters and at the top level.
+              ...filters.ustanovenia_items ? { ustanovenia_items: filters.ustanovenia_items.items, ustanovenia_mode: filters.ustanovenia_items.mode } : {}
+            })
           });
         } catch (error62) {
           if (error62 instanceof HttpError && error62.status === 400 && error62.bodyPreview.includes("invalid_query_syntax")) {
@@ -62274,6 +62310,30 @@ var init_client2 = __esm({
         const plan = planNssudPage(input2.offset, input2.limit);
         const page = await this.search(filters, plan.page, plan.perPage);
         return { ...page, items: page.items.slice(plan.skip, plan.skip + input2.limit), filters };
+      }
+      /**
+       * Decisions the portal indexes as citing a provision. The provision filter cannot be re-checked on the
+       * returned items (their citation fields are free text and incomplete), so an ignored filter is detected
+       * instead: the portal answers an ignored key with the whole database, whose size is fetched once.
+       */
+      async findDecisionsByLaw(input2) {
+        const filters = buildNssudLawFilters(input2);
+        const plan = planNssudPage(input2.offset, input2.limit);
+        const [page, databaseTotal] = await Promise.all([this.search(filters, plan.page, plan.perPage), this.databaseTotal()]);
+        if (page.total >= databaseTotal) {
+          throw new Error(`The NSS SR portal returned its whole database (${page.total} decisions) for the provision filter, so the filter was not applied; no results are reported rather than unfiltered ones.`);
+        }
+        const lawItem = filters.ustanovenia_items.items[0];
+        return { ...page, items: page.items.slice(plan.skip, plan.skip + input2.limit), lawItem };
+      }
+      #databaseTotal = null;
+      /** Size of the unfiltered database, fetched once per process. */
+      databaseTotal() {
+        this.#databaseTotal ??= this.search({}, 1, 1).then((page) => page.total);
+        this.#databaseTotal.catch(() => {
+          this.#databaseTotal = null;
+        });
+        return this.#databaseTotal;
       }
       /** Exact lookup by ECLI (the provider id). Fresh each time after the short TTL, because PDF links expire. */
       async getByEcli(ecli) {
@@ -62397,6 +62457,25 @@ var init_provider2 = __esm({
           coverageNotes.push(`nssud returned ${page.unverifiedItems} record(s) that did not match the requested exact filters; they were removed and the upstream total (${page.total}) is not reported as the result count.`);
         }
         return { total, items, providerBreakdown: { nssud: items.length }, dedupApplied: false, coverageNotes };
+      }
+      async findDecisionsByLaw(input2) {
+        const retrievedAt = (/* @__PURE__ */ new Date()).toISOString();
+        const page = await this.#client.findDecisionsByLaw(input2);
+        const items = page.items.map((item) => mapNssudDecisionSummary(item, retrievedAt));
+        const provision = [
+          `z\xE1kon ${page.lawItem.zakon}`,
+          page.lawItem.paragraf ? `\xA7 ${page.lawItem.paragraf}` : null,
+          page.lawItem.odsek !== void 0 ? `ods. ${page.lawItem.odsek}` : null,
+          page.lawItem.pismeno ? `p\xEDsm. ${page.lawItem.pismeno})` : null
+        ].filter(Boolean).join(" ");
+        const coverageNotes = [
+          `nssud law search uses the NSS SR portal's own provision index (${provision}), newest decisions first.`,
+          "The portal decides which decisions cite the provision; that index is not re-checked against the decision text."
+        ];
+        if (page.droppedItems > 0) {
+          coverageNotes.push(`${page.droppedItems} nssud record(s) on this page had an unexpected shape and were skipped.`);
+        }
+        return { total: page.total, items, providerBreakdown: { nssud: items.length }, dedupApplied: false, coverageNotes };
       }
       async getDecisionDetail(input2) {
         const item = await this.#client.getByEcli(input2.id);
@@ -65182,7 +65261,7 @@ var init_provider_contracts = __esm({
       view: _enum2(["compact", "standard", "full"]).default("compact")
     });
     FindDecisionsByLawInputSchema = object({
-      provider: _enum2(["auto", "justice", "nsud"]).default("auto"),
+      provider: _enum2(["auto", "justice", "nsud", "nssud"]).default("auto"),
       law: string2().min(1),
       paragraph: string2().optional(),
       limit: number2().int().min(1).max(50).default(20),
@@ -66292,7 +66371,7 @@ var init_export_decision_markdown_by_reference = __esm({
 function registerFindDecisionsByLawTool(server, registry2) {
   server.registerTool("find_decisions_by_law", {
     title: "Find Decisions By Law",
-    description: "Find decisions by law reference or Slov-Lex-aligned paragraph reference. For nsud, candidate decisions are discovered via NS SR fulltext search and then filtered by citations extracted from full decision text.",
+    description: "Find decisions by law reference or Slov-Lex-aligned paragraph reference. For nsud, candidate decisions are discovered via NS SR fulltext search and then filtered by citations extracted from full decision text. For nssud (Najvy\u0161\u0161\xED spr\xE1vny s\xFAd SR, provider must be set explicitly; auto covers justice and nsud), the NSS SR portal's own provision index is queried live; law must contain number/year (e.g. 162/2015) and paragraph may add ods./p\xEDsm.",
     inputSchema: FindDecisionsByLawInputSchema
   }, async (input2) => {
     const parsed = FindDecisionsByLawInputSchema.parse(input2);

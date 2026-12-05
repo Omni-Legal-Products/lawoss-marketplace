@@ -59,6 +59,10 @@ Podrobnosti: [prvé lokálne nasadenie](docs/local-runtime.md) ·
 > nssud.sk v tom istom lokálnom procese, bez ďalšieho servera či indexu. Stačí
 > aktualizovať `judikaty`. Samostatný alfa plugin `nssud-sk` bol preto z katalógu stiahnutý;
 > ak ho máte nainštalovaný, odinštalujte ho, aby agent nemal dva nástroje na to isté.
+>
+> **`judikaty` 1.3.1** pridáva vyhľadávanie NSS SR podľa ustanovenia: `find_decisions_by_law`
+> s `provider="nssud"` (napr. zákon `162/2015`, paragraf `§ 440 ods. 1`) vráti rozhodnutia,
+> ktoré portál NSS SR vo svojom indexe ustanovení priraďuje k danému ustanoveniu, najnovšie prvé.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lawoss-marketplace-judikaty-dark.png">
