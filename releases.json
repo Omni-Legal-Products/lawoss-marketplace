@@ -174,6 +174,13 @@
       "reviewDate": "2026-10-22"
     },
     {
+      "name": "isir-cz",
+      "repository": "Omni-Legal-Products/lawoss-marketplace",
+      "path": "plugins/isir-cz",
+      "distribution": "skill-only",
+      "reviewDate": "2026-11-28"
+    },
+    {
       "name": "lawoss-remote-skills",
       "repository": "Omni-Legal-Products/lawoss-marketplace",
       "path": "plugins/lawoss-remote-skills",
