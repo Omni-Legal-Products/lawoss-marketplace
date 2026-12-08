@@ -221,6 +221,18 @@
       "category": "Productivity"
     },
     {
+      "name": "open-commentary",
+      "source": {
+        "source": "local",
+        "path": "./plugins/open-commentary"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
       "name": "judikatura-cz",
       "source": {
         "source": "local",

@@ -1,0 +1,24 @@
+{
+  "name": "open-commentary",
+  "version": "0.1.0",
+  "description": "Komentáře Open Commentary: výklad předpisů po paragrafech jako sekundární pramen, bez MCP a bez klíčů.",
+  "author": {
+    "name": "LAWOSS"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Komentáře Open Commentary",
+    "shortDescription": "open-commentary.com · skill · bez MCP",
+    "longDescription": "Skill pro čtení otevřených komentářů k českým, slovenským a unijním předpisům z korpusu Open Commentary (open-commentary.com, licence Apache-2.0). Komentář slouží jako navigace a výklad; znění a judikaturu agent ověřuje v primárních zdrojích. Balík neobsahuje server, runtime, endpoint ani přihlašovací údaje.",
+    "developerName": "LAWOSS",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Research"
+    ],
+    "defaultPrompt": [
+      "Najdi v komentáři Open Commentary výklad § 120 občanského soudního řádu, ověř znění v e-Sbírce a shrň vazby a protiargumenty."
+    ]
+  }
+}

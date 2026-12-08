@@ -203,6 +203,19 @@
       ]
     },
     {
+      "name": "open-commentary",
+      "source": "./plugins/open-commentary",
+      "description": "Komentáře Open Commentary: výklad předpisů po paragrafech jako sekundární pramen, bez MCP a bez klíčů.",
+      "version": "0.1.0",
+      "category": "Productivity",
+      "tags": [
+        "lawoss-category:general",
+        "jurisdiction:cz",
+        "jurisdiction:sk",
+        "jurisdiction:eu"
+      ]
+    },
+    {
       "name": "judikatura-cz",
       "source": "./plugins/judikatura-cz",
       "description": "Judikatura ČR z veřejných zdrojů: skill pro obecné soudy, NS, NSS a ÚS, bez MCP a bez placených databází.",
