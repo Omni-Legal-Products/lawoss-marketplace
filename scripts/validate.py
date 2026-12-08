@@ -37,6 +37,8 @@ WINDOWS_USER_PATH = re.compile(r"[A-Za-z]:\\" + r"Users\\[^\\\s]+\\")
 ALLOWED_PUBLIC_HOSTS = {"mcp.example.com", "www.crz.gov.sk", "fonts.googleapis.com", "github.com", "mcp.example.org"}
 # Official Czech public-sector sources read directly by the skill-only CZ plugins (reviewed 2026-10-22).
 ALLOWED_PUBLIC_HOSTS |= {"e-sbirka.gov.cz", "rozhodnuti.justice.cz", "rozhodnuti.nsoud.cz", "vyhledavac.nssoud.cz", "nalus.usoud.cz", "api-kn.cuzk.gov.cz", "registrace.cuzk.gov.cz"}
+# Open Commentary catalog and raw Markdown read directly by the skill-only open-commentary plugin (reviewed 2026-12-08).
+ALLOWED_PUBLIC_HOSTS |= {"open-commentary.com", "raw.githubusercontent.com", "api.github.com"}
 ALLOWED_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 PRIVATE_NETWORKS = tuple(
     ipaddress.ip_network(value)

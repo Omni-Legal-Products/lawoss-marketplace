@@ -50,7 +50,7 @@ Podrobnosti: [prvé lokálne nasadenie](docs/local-runtime.md) ·
 
 ## Katalóg
 
-24 pluginov v troch kategóriách. 15 obsahuje lokálny Node MCP a jeden spúšťa lokálny Python MCP cez uvx. Ostatné sú skilly.
+25 pluginov v troch kategóriách. 15 obsahuje lokálny Node MCP a jeden spúšťa lokálny Python MCP cez uvx. Ostatné sú skilly.
 
 > [!NOTE]
 > **Novinka v `judikaty` 1.3.0: Najvyšší správny súd SR.** Rozhodnutia NSS SR (kasačné
@@ -111,6 +111,7 @@ Podrobnosti: [prvé lokálne nasadenie](docs/local-runtime.md) ·
 |---|---|---|
 | [`eurlex-celex`](plugins/eurlex-celex/README.md) | MCP + skill + CLI | právo EÚ podľa CELEX a ELI |
 | [`google-workspace-gog`](plugins/google-workspace-gog/README.md) | skill | Gmail, Kalendár, Disk a Dokumenty cez lokálny nástroj gog; predvolene len čítanie |
+| [`open-commentary`](plugins/open-commentary/README.md) | skill | otvorené komentáre k českým, slovenským a únijným predpisom z open-commentary.com; sekundárny prameň, overuje sa v primárnych zdrojoch |
 | [`lawoss-selfhost`](plugins/lawoss-selfhost/README.md) | skill | nasadenie vlastného servera LAWOSS agentom, s potvrdeniami človeka |
 
 ### Odporúčané balíky
@@ -118,7 +119,7 @@ Podrobnosti: [prvé lokálne nasadenie](docs/local-runtime.md) ·
 | Balík | Pluginy |
 |---|---|
 | **SK základ** (`sk-zaklad`) | `slovlex`, `orsr`, `judikaty`, `kalkulacky`, `ruz`, `rpo` |
-| **CZ základ** (`cz-zaklad`, predbežný) | `esbirka`, `judikatura-cz`, `lhuty-kalkulacky-cz`, `katastr-cz`, `cz-agents`, `eurlex-celex` |
+| **CZ základ** (`cz-zaklad`, predbežný) | `esbirka`, `judikatura-cz`, `lhuty-kalkulacky-cz`, `katastr-cz`, `cz-agents`, `eurlex-celex`, `open-commentary` |
 
 Verzie pluginov a commity ich zdrojov sú v `releases.json`. Poznámky k jednotlivým vydaniam sú
 v priečinku [docs](docs/RELEASES.md).
