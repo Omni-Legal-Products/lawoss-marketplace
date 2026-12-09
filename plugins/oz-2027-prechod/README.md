@@ -28,6 +28,12 @@ Značková hlavička so skutočným logom a ornamentom podľa [vizuálneho návr
 
 Podrobnosti sú v PR #50 a jeho revízii z 9. 12. 2026.
 
+## Natívny test rozšíreného režimu
+
+Na commite `b314a12277bba321b2e6f20c4ce3ca01cab8d263` v LAWOSS `0.0.0` pre macOS arm64, s engine `2.1.4-legalwork.lawoss-project-stop.1` a modelom GPT-6.1 Sol, model pri skúške automaticky načítal nový skill a použil živý Slov-Lex. Konektor využíval marketplace launcher v existujúcej testovacej konfigurácii. Pôvod inštalácie z natívneho katalógu táto skúška nedokladá.
+
+Náhľad bežného prípadu vznikol neuložený a v aplikácii sa podarilo uložiť ho do skúšobného priečinka a znova otvoriť s pôvodným dátumom. Pri neznámom dátume sa najskôr zobrazili podmienené vetvy v chate. Na výslovnú požiadavku vznikol aj natívny OpenUI report s označenou neistotou. V oboch ukážkach model nesprávne označil aj doterajšiu účinnú verziu za budúcu. Bežný náhľad navyše zoskupil znenia do jedného zoznamu. Aktuálna šablóna preto výslovne kontroluje časový štítok v každej časti výstupu a vyžaduje dve karty pre každú otázku.
+
 ## Pred vydaním
 
 Na finálnom commite treba v LAWOSS zopakovať automatický aj výslovný výber oboch režimov, všetky právne a zdrojové scenáre zo specu, natívne zobrazenie bežného výsledku aj neistoty, textový výstup, uloženie a opätovné otvorenie používateľom. Test izolovaného profilu má doložiť pripojený, vypnutý aj chýbajúci Slov-Lex a automatickú voľbu správneho konektora. Doplniť treba snímky skutočného zobrazenia v LAWOSS.
