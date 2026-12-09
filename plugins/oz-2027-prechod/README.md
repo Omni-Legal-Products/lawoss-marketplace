@@ -28,14 +28,16 @@ Značková hlavička so skutočným logom a ornamentom podľa [vizuálneho návr
 
 Podrobnosti sú v PR #50 a jeho revízii z 9. 12. 2026.
 
-## Natívny test rozšíreného režimu
+## Natívny test vybraných scenárov · 9. 12. 2026
 
-Na commite `b314a12277bba321b2e6f20c4ce3ca01cab8d263` v LAWOSS `0.0.0` pre macOS arm64, s engine `2.1.4-legalwork.lawoss-project-stop.1` a modelom GPT-6.1 Sol, model pri skúške automaticky načítal nový skill a použil živý Slov-Lex. Konektor využíval marketplace launcher v existujúcej testovacej konfigurácii. Pôvod inštalácie z natívneho katalógu táto skúška nedokladá.
+Na commite `b314a12277bba321b2e6f20c4ce3ca01cab8d263` v LAWOSS `0.0.0` pre macOS arm64, s engine `2.1.4-legalwork.lawoss-project-stop.1` a modelom GPT-6.1 Sol, model pri skúške syntetických scenárov automaticky načítal nový skill a použil živý Slov-Lex. Konektor využíval marketplace launcher v existujúcej testovacej konfigurácii. Pôvod inštalácie z natívneho katalógu táto skúška nedokladá.
 
-Náhľad bežného prípadu vznikol neuložený a v aplikácii sa podarilo uložiť ho do skúšobného priečinka a znova otvoriť s pôvodným dátumom. Pri neznámom dátume sa najskôr zobrazili podmienené vetvy v chate. Na výslovnú požiadavku vznikol aj natívny OpenUI report s označenou neistotou. V oboch ukážkach model nesprávne označil aj doterajšiu účinnú verziu za budúcu. Bežný náhľad navyše zoskupil znenia do jedného zoznamu. Aktuálna šablóna preto výslovne kontroluje časový štítok v každej časti výstupu a vyžaduje dve karty pre každú otázku.
+Náhľad bežného prípadu vznikol neuložený a tester ho ovládaním „Uložiť“ uložil do skúšobného priečinka, zavrel jeho kartu a znova otvoril uložený report s pôvodným dátumom. Pri neznámom dátume sa najskôr zobrazili podmienené vetvy v chate. Na výslovnú požiadavku vznikol aj natívny OpenUI report s označenou neistotou. V oboch náhľadoch OpenUI model nesprávne označil aj doterajšiu účinnú verziu za budúcu. Bežný náhľad navyše zoskupil znenia do jedného zoznamu. Po skúške pribudol pokyn, podľa ktorého má model skontrolovať časový štítok každého zdroja a vykresliť dve karty pre každú otázku.
+
+Opakovaná natívna skúška na commite `d924aba0cd8a0381d72acc6e37bb6958f24c029d` overila v jedinom syntetickom prípade s vyžiadaným OpenUI dve párové karty, rozlíšenie účinného doterajšieho znenia od budúceho nového znenia a zhodné označenie verzií v textovej náhrade. Skúška použila ten istý build, model a testovacie pripojenie.
 
 ## Pred vydaním
 
-Na finálnom commite treba v LAWOSS zopakovať automatický aj výslovný výber oboch režimov, všetky právne a zdrojové scenáre zo specu, natívne zobrazenie bežného výsledku aj neistoty, textový výstup, uloženie a opätovné otvorenie používateľom. Test izolovaného profilu má doložiť pripojený, vypnutý aj chýbajúci Slov-Lex a automatickú voľbu správneho konektora. Doplniť treba snímky skutočného zobrazenia v LAWOSS.
+Na finálnom commite treba v LAWOSS zopakovať automatický aj výslovný výber oboch režimov, všetky právne a zdrojové scenáre zo specu, natívne zobrazenie bežného výsledku aj neistoty, textový výstup, uloženie a opätovné otvorenie používateľom. Test izolovaného profilu má doložiť pripojený, vypnutý aj chýbajúci Slov-Lex a automatickú voľbu správneho konektora. Pri opakovanej skúške skontrolovať aj štítok už účinnej verzie vyžiadanej k budúcemu dňu, párovanie do dvoch kariet a snímky finálneho zobrazenia v LAWOSS.
 
 Balík je rozpracovaný v Marketplace PR #50. Zaradenie do slovenskej sekcie a vydanie čakajú na tímové schválenie špecifikácie, dokončenie produktových závislostí, overenie v LAWOSS a schválenie finálneho balíka správcom Marketplace.
