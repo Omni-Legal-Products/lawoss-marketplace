@@ -26,6 +26,8 @@ jobs:
       - run: node --test tests/test_runtime_policy.mjs
       - run: python3 scripts/validate.py
       - run: cmp AGENTS.md CLAUDE.md
+      - run: python -m pip install uv==0.13.10
+      - run: uv run --no-project --python 3.13 scripts/smoke_kataster.py
 
   # The rest of the suite assumes POSIX paths and symlinks; these tests run the real npm cold start.
   npm-cold-start:
@@ -46,3 +48,5 @@ jobs:
         with:
           python-version: '3.14'
       - run: python -m unittest tests.test_runtime_launcher.NpmResolutionTest -v
+      - run: python -m pip install uv==0.13.10
+      - run: uv run --no-project --python 3.13 scripts/smoke_kataster.py

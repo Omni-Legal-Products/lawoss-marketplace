@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judikáty SR: jeden plugin, štyri súdy</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; background: #f4f1ea; color: #0a0e14; }
+  body { font-family: 'IBM Plex Sans',system-ui,sans-serif; padding: 32px 24px 24px; }
+  .frame { max-width: 960px; margin: 0 auto; }
+  .eyebrow { font: 500 10px/1.4 'IBM Plex Mono',ui-monospace,monospace; letter-spacing: 0.18em; text-transform: uppercase; color: #42586e; margin-bottom: 6px; }
+  h1 { font: 400 28px/1.1 'Instrument Serif',serif; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .subtitle { max-width: 760px; color: #42586e; font-size: 13px; line-height: 1.5; margin-bottom: 16px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 960px; display: block; }
+  footer { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(10,14,20,0.12); color: #42586e; font: 400 10px/1.5 'IBM Plex Mono',ui-monospace,monospace; letter-spacing: 0.04em; }
+  @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<p class="eyebrow">JUDIKATY 1.3.0 · NSS SR</p>
+<h1>Judikáty SR: jeden plugin, štyri súdy</h1>
+<p class="subtitle">Jeden lokálny proces prehľadáva naživo rozhodnutia všetkých štyroch zdrojov. Najvyšší správny súd SR pribudol vo verzii 1.3.0.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 960 580" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="lawoss-marketplace-judikaty-title lawoss-marketplace-judikaty-desc">
+<title id="lawoss-marketplace-judikaty-title">Judikáty SR: jeden plugin, štyri súdy</title>
+<desc id="lawoss-marketplace-judikaty-desc">Agent volá lokálny plugin judikaty cez stdio; plugin číta naživo okresné a krajské súdy, Najvyšší súd SR, Najvyšší správny súd SR a Ústavný súd SR, voliteľne aj lokálny index.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#42586e"/></marker><marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#86671f"/></marker><marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2a6099"/></marker></defs>
+<rect width="960" height="580" fill="#f4f1ea"/>
+<rect x="40" y="56" width="412" height="448" rx="8" fill="rgba(10,14,20,0.02)" stroke="rgba(10,14,20,0.2)" stroke-width="0.8" stroke-dasharray="4,4"/><rect x="52" y="60" width="108" height="20" rx="2" fill="#f4f1ea"/><text x="106.0" y="74.2" fill="#5e6e80" font-size="10.5" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle" letter-spacing="0.14em">VÁŠ POČÍTAČ</text>
+<rect x="484" y="56" width="436" height="448" rx="8" fill="rgba(10,14,20,0.02)" stroke="rgba(10,14,20,0.2)" stroke-width="0.8" stroke-dasharray="4,4"/><rect x="496" y="60" width="196" height="20" rx="2" fill="#f4f1ea"/><text x="594.0" y="74.2" fill="#5e6e80" font-size="10.5" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle" letter-spacing="0.14em">VEREJNÉ ZDROJE · HTTPS</text>
+<path d="M 212,288 H 268" fill="none" stroke="#42586e" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 352,368 V 412" fill="none" stroke="#42586e" stroke-dasharray="5,4" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 436,240 H 496 Q 504,240 504,232 V 136 Q 504,128 512,128 H 564" fill="none" stroke="#2a6099" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+<path d="M 436,272 H 512 Q 520,272 520,264 V 224 Q 520,216 528,216 H 564" fill="none" stroke="#2a6099" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+<path d="M 436,304 H 564" fill="none" stroke="#86671f" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+<path d="M 436,336 H 512 Q 520,336 520,344 V 384 Q 520,392 528,392 H 564" fill="none" stroke="#2a6099" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+<rect x="214.0" y="245.8" width="52" height="19.2" rx="2" fill="#f4f1ea"/><text x="240" y="260" fill="#42586e" font-size="12" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle" letter-spacing="0.06em">STDIO</text>
+<g><rect x="60" y="236" width="152" height="104" rx="6" fill="#f4f1ea"/><rect x="60" y="236" width="152" height="104" rx="6" fill="rgba(42,96,153,0.06)" stroke="#5e6e80" stroke-width="1"/><rect x="70" y="246" width="52" height="17" rx="2" fill="none" stroke="rgba(10,14,20,0.3)" stroke-width="0.8"/><text x="96.0" y="258" fill="#5e6e80" font-size="9.5" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle" letter-spacing="0.08em">AGENT</text><text x="136.0" y="287.5" fill="#0a0e14" font-size="16" font-weight="600" font-family="'IBM Plex Sans',system-ui,sans-serif" text-anchor="middle">Váš agent</text><text x="136.0" y="308.5" fill="#5e6e80" font-size="12" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle">Codex · Claude</text><text x="136.0" y="325.5" fill="#5e6e80" font-size="12" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle">LAWOSS</text></g>
+<g><rect x="268" y="208" width="168" height="160" rx="6" fill="#f4f1ea"/><rect x="268" y="208" width="168" height="160" rx="6" fill="rgba(134,103,31,0.10)" stroke="#86671f" stroke-width="1.4"/><rect x="278" y="218" width="36" height="17" rx="2" fill="none" stroke="#86671f" stroke-width="0.8"/><text x="296.0" y="230" fill="#86671f" font-size="9.5" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle" letter-spacing="0.08em">MCP</text><text x="352.0" y="277.0" fill="#0a0e14" font-size="16" font-weight="600" font-family="'IBM Plex Sans',system-ui,sans-serif" text-anchor="middle">judikaty 1.3.0</text><text x="352.0" y="298.0" fill="#5e6e80" font-size="12" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle">jeden proces</text><text x="352.0" y="315.0" fill="#5e6e80" font-size="12" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle">24 nástrojov</text><text x="352.0" y="332.0" fill="#5e6e80" font-size="12" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle">skill · CLI</text></g>
+<g><rect x="268" y="412" width="168" height="72" rx="6" fill="#f4f1ea"/><rect x="268" y="412" width="168" height="72" rx="6" fill="rgba(10,14,20,0.02)" stroke="#5e6e80" stroke-width="1" stroke-dasharray="4,3"/><rect x="278" y="422" width="84" height="17" rx="2" fill="none" stroke="rgba(10,14,20,0.3)" stroke-width="0.8"/><text x="320.0" y="434" fill="#5e6e80" font-size="9.5" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle" letter-spacing="0.08em">VOLITEĽNÉ</text><text x="352.0" y="468.5" fill="#0a0e14" font-size="16" font-weight="600" font-family="'IBM Plex Sans',system-ui,sans-serif" text-anchor="middle">Lokálny index</text></g>
+<g><rect x="564" y="96" width="336" height="64" rx="6" fill="#f4f1ea"/><rect x="564" y="96" width="336" height="64" rx="6" fill="rgba(10,14,20,0.03)" stroke="rgba(10,14,20,0.3)" stroke-width="1"/><rect x="574" y="106" width="68" height="17" rx="2" fill="none" stroke="rgba(10,14,20,0.3)" stroke-width="0.8"/><text x="608.0" y="118" fill="#5e6e80" font-size="9.5" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle" letter-spacing="0.08em">JUSTICE</text><text x="732.0" y="148.5" fill="#0a0e14" font-size="16" font-weight="600" font-family="'IBM Plex Sans',system-ui,sans-serif" text-anchor="middle">Okresné a krajské súdy</text></g>
+<g><rect x="564" y="184" width="336" height="64" rx="6" fill="#f4f1ea"/><rect x="564" y="184" width="336" height="64" rx="6" fill="rgba(10,14,20,0.03)" stroke="rgba(10,14,20,0.3)" stroke-width="1"/><rect x="574" y="194" width="52" height="17" rx="2" fill="none" stroke="rgba(10,14,20,0.3)" stroke-width="0.8"/><text x="600.0" y="206" fill="#5e6e80" font-size="9.5" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle" letter-spacing="0.08em">NS SR</text><text x="732.0" y="236.5" fill="#0a0e14" font-size="16" font-weight="600" font-family="'IBM Plex Sans',system-ui,sans-serif" text-anchor="middle">Najvyšší súd SR</text></g>
+<g><rect x="564" y="272" width="336" height="64" rx="6" fill="#f4f1ea"/><rect x="564" y="272" width="336" height="64" rx="6" fill="rgba(134,103,31,0.10)" stroke="#86671f" stroke-width="1.4"/><rect x="574" y="282" width="44" height="17" rx="2" fill="none" stroke="#86671f" stroke-width="0.8"/><text x="596.0" y="294" fill="#86671f" font-size="9.5" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle" letter-spacing="0.08em">NOVÉ</text><text x="732.0" y="324.5" fill="#0a0e14" font-size="16" font-weight="600" font-family="'IBM Plex Sans',system-ui,sans-serif" text-anchor="middle">Najvyšší správny súd SR</text></g>
+<g><rect x="564" y="360" width="336" height="64" rx="6" fill="#f4f1ea"/><rect x="564" y="360" width="336" height="64" rx="6" fill="rgba(10,14,20,0.03)" stroke="rgba(10,14,20,0.3)" stroke-width="1"/><rect x="574" y="370" width="52" height="17" rx="2" fill="none" stroke="rgba(10,14,20,0.3)" stroke-width="0.8"/><text x="600.0" y="382" fill="#5e6e80" font-size="9.5" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle" letter-spacing="0.08em">ÚS SR</text><text x="732.0" y="412.5" fill="#0a0e14" font-size="16" font-weight="600" font-family="'IBM Plex Sans',system-ui,sans-serif" text-anchor="middle">Ústavný súd SR</text></g>
+<text x="564" y="460" fill="#42586e" font-size="15" font-style="italic" font-family="'Instrument Serif',serif">NSS SR sa číta naživo z nssud.sk;</text><text x="564" y="479" fill="#42586e" font-size="15" font-style="italic" font-family="'Instrument Serif',serif">v lokálnom indexe zatiaľ nie je.</text>
+<line x1="40" y1="532" x2="920" y2="532" stroke="rgba(10,14,20,0.12)" stroke-width="1"/><text x="40" y="556" fill="#5e6e80" font-size="10.5" font-family="'IBM Plex Mono',ui-monospace,monospace" letter-spacing="0.14em">LEGENDA</text>
+<line x1="136" y1="552" x2="168" y2="552" stroke="#2a6099" stroke-width="1.4" marker-end="url(#arrow-link)"/><text x="178" y="556" fill="#42586e" font-size="10.5" font-family="'IBM Plex Mono',ui-monospace,monospace" letter-spacing="0.06em">INTERNET</text>
+<line x1="260" y1="552" x2="292" y2="552" stroke="#42586e" stroke-width="1.4" marker-end="url(#arrow)"/><text x="302" y="556" fill="#42586e" font-size="10.5" font-family="'IBM Plex Mono',ui-monospace,monospace" letter-spacing="0.06em">LOKÁLNE</text>
+<line x1="384" y1="552" x2="416" y2="552" stroke="#42586e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/><text x="426" y="556" fill="#42586e" font-size="10.5" font-family="'IBM Plex Mono',ui-monospace,monospace" letter-spacing="0.06em">VOLITEĽNÝ SNÍMOK</text>
+<rect x="580" y="544" width="28" height="16" rx="3" fill="rgba(134,103,31,0.10)" stroke="#86671f"/><text x="620" y="556" fill="#42586e" font-size="10.5" font-family="'IBM Plex Mono',ui-monospace,monospace" letter-spacing="0.06em">NOVÉ V 1.3.0</text>
+</svg>
+</div>
+<footer>lawoss-marketplace · LAWOSS nič neprevádzkuje</footer>
+</div>
+</body>
+</html>

@@ -1,4 +1,4 @@
-# Judikáty SR – Justice, NS SR, ÚS SR · LAWOSS
+# Judikáty SR – Justice, NS SR, NSS SR, ÚS SR · LAWOSS
 
 Installs the local MCP runtime, usage guidance and CLI. Requires Node.js 22.14+ with npm; the Czech edition is verified on Node 22. On first use, locked dependencies are installed into a versioned cache. Later starts reuse that cache. The Czech edition also builds the allowlisted SQLite native dependency for the current platform; a C/C++ toolchain may be needed when a prebuilt binding is unavailable.
 
@@ -16,7 +16,7 @@ For Czech services, insert `--server ares` (or cnb, adis, isir, sanctions, dd, r
 
 ## Coverage and setup
 
-Justice and NS SR use public sources. Some ÚS SR DMS functions need USTAVNY_CLIENT_ID and USTAVNY_CLIENT_SECRET. PDF text extraction needs Poppler (pdftotext). Local indexes and exports persist in the state directory reported by doctor.
+Justice, NS SR and NSS SR use public sources; NSS SR decisions come live from the official nssud.sk portal and are not part of the local index. Some ÚS SR DMS functions need USTAVNY_CLIENT_ID and USTAVNY_CLIENT_SECRET. PDF text extraction needs Poppler (pdftotext). Local indexes and exports persist in the state directory reported by doctor.
 
 The public plugin uses local stdio and requires no LAWOSS login. Provider credentials, when required, are supplied by the user outside Git. Doctor reports the cache and persistent state locations without installing dependencies. Updates reuse persistent state and create a separate code/dependency cache when runtime contents change.
 
@@ -26,4 +26,4 @@ Refresh the marketplace with `codex plugin marketplace upgrade lawoss`, then rei
 
 ## Provenance
 
-Built from [reviewed organization source](https://github.com/Omni-Legal-Products/mcp-judikaty-sk/tree/93ee32a1b3dd608ff5a8796ccf9b7f5dd658c7ed), revision `93ee32a1b3dd608ff5a8796ccf9b7f5dd658c7ed`. Runtime file hashes and the configuration hash are recorded in runtime/provenance.json. [License and attribution](LICENSE) are preserved. Build checks do not establish source freshness or legal correctness.
+Built from [reviewed organization source](https://github.com/Omni-Legal-Products/mcp-judikaty-sk/tree/1247bf2fc42468918df80af60a52d03182259f51), revision `1247bf2fc42468918df80af60a52d03182259f51`. Runtime file hashes and the configuration hash are recorded in runtime/provenance.json. [License and attribution](LICENSE) are preserved. Build checks do not establish source freshness or legal correctness.

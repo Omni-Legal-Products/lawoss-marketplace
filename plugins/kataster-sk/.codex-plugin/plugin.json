@@ -1,0 +1,25 @@
+{
+  "name": "kataster-sk",
+  "version": "0.1.0",
+  "description": "Slovenský kataster: parcely C/E, listy vlastníctva, vlastníci a mapy. Lokálny MCP cez uvx, bez účtu.",
+  "author": {
+    "name": "LAWOSS"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Kataster nehnuteľností SR",
+    "shortDescription": "Slovenské parcely, LV a mapy",
+    "longDescription": "Slovenský kataster: parcely C/E, listy vlastníctva, vlastníci a mapy. Lokálny MCP cez uvx, bez účtu.",
+    "developerName": "LAWOSS",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Research"
+    ],
+    "defaultPrompt": [
+      "Zisti, v ktorom okrese leží katastrálne územie Vyšný Kubín."
+    ]
+  }
+}

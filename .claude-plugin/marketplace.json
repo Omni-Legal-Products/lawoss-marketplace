@@ -63,8 +63,8 @@
     {
       "name": "judikaty",
       "source": "./plugins/judikaty",
-      "description": "Judikáty SR – Justice, NS SR, ÚS SR: bundled local MCP, usage guidance and CLI.",
-      "version": "1.2.8",
+      "description": "Judikáty SR – Justice, NS SR, NSS SR, ÚS SR: bundled local MCP, usage guidance and CLI.",
+      "version": "1.3.1",
       "category": "Productivity",
       "tags": [
         "lawoss-category:sk",
@@ -75,7 +75,7 @@
       "name": "kalkulacky",
       "source": "./plugins/kalkulacky",
       "description": "Právne kalkulačky SR: bundled local MCP, usage guidance and CLI.",
-      "version": "1.2.3",
+      "version": "1.2.4",
       "category": "Productivity",
       "tags": [
         "lawoss-category:sk",
@@ -152,7 +152,7 @@
       "name": "slovlex",
       "source": "./plugins/slovlex",
       "description": "Slov-Lex – právne predpisy SR: bundled local MCP, usage guidance and CLI.",
-      "version": "1.1.5",
+      "version": "1.1.6",
       "category": "Productivity",
       "tags": [
         "lawoss-category:sk",
@@ -217,7 +217,7 @@
       "name": "lhuty-kalkulacky-cz",
       "source": "./plugins/lhuty-kalkulacky-cz",
       "description": "Lhůty a kalkulačky ČR: skilly pro deterministický výpočet lhůt, soudních poplatků, advokátního tarifu a úroku z prodlení, bez MCP.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "Productivity",
       "tags": [
         "lawoss-category:cz",
@@ -227,12 +227,45 @@
     {
       "name": "katastr-cz",
       "source": "./plugins/katastr-cz",
-      "description": "Katastr nemovitostí ČR: skill pro bezplatné REST API ČÚZK s vlastním klíčem uživatele, bez MCP.",
-      "version": "0.1.0",
+      "description": "Katastr nemovitostí ČR: skill pro bezplatné REST API ČÚZK s vlastním klíčem v proměnné prostředí, bez MCP. V LAWOSS zatím nefunguje.",
+      "version": "0.1.1",
       "category": "Productivity",
       "tags": [
         "lawoss-category:cz",
         "jurisdiction:cz"
+      ]
+    },
+    {
+      "name": "lawoss-remote-skills",
+      "source": "./plugins/lawoss-remote-skills",
+      "description": "Skilly LAWOSS pre self-hosted server: vzdialené verzie 14 služieb, bez lokálneho servera.",
+      "version": "0.1.0",
+      "category": "Productivity",
+      "tags": [
+        "lawoss-category:sk",
+        "jurisdiction:sk",
+        "jurisdiction:eu"
+      ]
+    },
+    {
+      "name": "lawoss-selfhost",
+      "source": "./plugins/lawoss-selfhost",
+      "description": "Vlastný server LAWOSS: skill, ktorý agenta prevedie nasadením lawoss-selfhost 0.3.0 s potvrdeniami človeka.",
+      "version": "0.3.0",
+      "category": "Productivity",
+      "tags": [
+        "lawoss-category:general"
+      ]
+    },
+    {
+      "name": "kataster-sk",
+      "source": "./plugins/kataster-sk",
+      "description": "Slovenský kataster: parcely C/E, listy vlastníctva, vlastníci a mapy. Lokálny MCP cez uvx, bez účtu.",
+      "version": "0.1.0",
+      "category": "Productivity",
+      "tags": [
+        "lawoss-category:sk",
+        "jurisdiction:sk"
       ]
     }
   ]
