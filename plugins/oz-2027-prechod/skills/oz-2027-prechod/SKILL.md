@@ -63,7 +63,7 @@ Zoskup pod jednou právnou otázkou jej znenia, vecný rozdiel, praktický dôsl
 Korešpondenciu označ jedným z týchto stavov:
 
 - **doložená** · konkrétny primárny prameň alebo odborná mapa schválená zodpovedným advokátom preukazuje vzťah; cituj podklad.
-- **kandidát — neoverené** · overené texty riešia podobnú tému, ich ekvivalencia nebola preukázaná. Vecný rozdiel môžeš opísať priamo z textov a oddeliť ho od hypotézy o ekvivalencii.
+- **kandidát · neoverené** · overené texty riešia podobnú tému, ich ekvivalencia nebola preukázaná. Vecný rozdiel môžeš opísať priamo z textov a oddeliť ho od hypotézy o ekvivalencii.
 - **bez spoľahlivej korešpondencie** · dostupné podklady neumožňujú spoľahlivé priradenie.
 
 Podobné číslo alebo znenie paragrafu samo ekvivalenciu nepreukazuje. Ak chýba text niektorej strany, uveď overenú časť a medzeru; pri tejto otázke vynechaj zistenie, ktoré vyžaduje oba texty.
@@ -74,51 +74,30 @@ Začni názvom režimu a hlavnými rozdielmi (A) alebo podmieneným záverom po 
 
 ### Interaktívne porovnanie v LAWOSS
 
-#### Šablóna náhľadu
+#### Značkový report LAWOSS
 
-Ak sú dostupné `view_catalog` a `view_create`, načítaj aktuálny katalóg a použi podporované spoločné komponenty podľa šablóny. Odošli jedno volanie `view_create` s `input`: `version: 1`, `mode: "report"`, `catalog: "legalwork-1"`, `title` podľa témy, `program` v čistom OpenUI Lang, `queries: {}`, `datasets` a `fallbackMarkdown`. Ak chýba komponent alebo nástroj zlyhá, vráť plnohodnotný textový výstup. V režime bez OpenUI použi rovnaký Markdown v chate. Všetky podmienky, neistoty, presné citácie a dátum overenia majú byť čitateľné v oboch formátoch.
+Ak sú dostupné `view_catalog` a `view_create`, najprv načítaj aktuálny katalóg. Ak obsahuje **LegalComparisonReport**, použi presne komponent a dátovú schému `templates.legalComparison`. Tento komponent implementuje vzhľad LAWOSS: skutočné logo, ornamentáciu, hlavičku, záver, dvojice ustanovení, citácie a časovú os. Vzhľad nevytváraj zo základných kariet ani ho nenahrádzaj prefarbeným `Stack`/`Card`. Nevkladaj HTML, CSS, obrázky, nové logo ani vzdialený bundle.
 
-Každú otázku vykresli vlastným blokom podľa `issue1`: nadpis otázky, dve samostatné karty v responzívnom `Stack(..., 2)`, rozdiel, praktický dopad a stav korešpondencie. Vždy vykresli aj kartu s explicitne označenou medzerou, ak jedna strana porovnania chýba. Každý zoznam s ustanoveniami patrí do karty príslušnej strany a otázky. Vynechaj spoločné zoznamy a tabuľky, ktoré nahrádzajú páry kariet. V režime B vlož do každej karty štítok platný pre jej predpis alebo ho uveď pri jednotlivých citáciách, ak majú odlišný stav. Tón štítka vyber podľa stavu, bez ohľadu na poradie kariet. Použi `success` pre „Použiteľné na tento prípad“, `neutral` pre „Len na porovnanie“ a `warning` pre podmienený alebo neurčený režim. Štítky a podmienky musia zostať čitateľné bez farby. Pri otázke bez overeného prameňa uveď medzeru priamo v príslušnej karte a bez neovereného odkazu. Nemeň tému aplikácie ani nevkladaj HTML, CSS či náhradné logo.
-
-- Pridaj samostatný blok `issue2` atď. pre každú ďalšiu otázku, vlož ho do `root` v poradí otázok a použi vlastné množiny `issue2Earlier` a `issue2Later`. Dvojstĺpcový `Stack` drží dvojicu pri sebe a v úzkom paneli ju zoradí pod seba.
-- Riadky pre ustanovenia a zdroje majú `{title, detail, href?}`. Pri predpise napíš názov, číslo, ustanovenie a verziu do titulku alebo detailu. `href` je presný overený HTTPS odkaz na oficiálne časové znenie. Pri chýbajúcom presnom fragmente uveď odkaz na celé overené znenie. Rozhodujúcu podmienku uvádzaj spolu s ustanovením. Overený krátky doslovný citát môže byť v detaile.
-- `timeline` a `review` zahrň, iba ak sú relevantné; odstráň aj ich nepoužité väzby. Ak potrebuješ iba jednu z týchto kariet, vlož ju priamo do `root` bez vonkajšieho dvojstĺpcového `Stack`. V režime A vynechaj skutkovú časovú os a štítky použiteľnosti. Pri režime B vlož právny dôvod do záveru alebo podnadpisu otázky.
-- Každá množina má `rows`, `total`, `revision`, `asOf` (čas overenia v milisekundách od epochy) a `truncated: false`. Prázdna množina má `rows: []` a `total: 0`. Na konci reportu zobraz skutočný dátum overenia aj ako text, aby bol čitateľný po opätovnom otvorení. Stav uloženia zobrazuje LAWOSS pri náhľade a uloženom súbore. Do obsahu reportu nevkladaj nemenný popis, že je neuložený. Pred `view_create` a konečnou odpoveďou skontroluj štítky časových verzií pri každom zdroji aj v súhrne prameňov a ich súlad s textovou náhradou.
-- Nahraď všetky zástupné reťazce, obsah vlož ako dáta alebo bezpečne zapísaný reťazec. Pri podmienenom alebo neurčenom závere prispôsob text a tón `warning`. Pri zmiešanej dostupnosti uveď stav osobitne pre každú otázku.
+Odošli jedno volanie `view_create` s `input`: `version: 1`, `mode: "report"`, `catalog: "legalwork-1"`, `title` podľa témy, týmto `program`, `queries: {}`, `datasets` a úplným `fallbackMarkdown`:
 
 ```openui
-issue1Earlier = Query("data", {name:"issue1Earlier"}, {rows:[],total:0})
-issue1Later = Query("data", {name:"issue1Later"}, {rows:[],total:0})
-timeline = Query("data", {name:"timeline"}, {rows:[],total:0})
-review = Query("data", {name:"review"}, {rows:[],total:0})
-sources = Query("data", {name:"sources"}, {rows:[],total:0})
-issue1 = Stack([
-  Heading("PRÁVNA OTÁZKA", 2),
-  Stack([
-    Card("SKUTOČNÝ NÁZOV DOTERAJŠIEHO PREDPISU ALEBO ÚPRAVY", [
-      Badge("STAV POUŽITEĽNOSTI V REŽIME B", "neutral"),
-      ActionList(issue1Earlier.rows, "Prameň k doterajšej úprave nebol overený.")
-    ]),
-    Card("SKUTOČNÝ NÁZOV NOVŠIEHO PREDPISU", [
-      Badge("STAV POUŽITEĽNOSTI V REŽIME B", "neutral"),
-      ActionList(issue1Later.rows, "Prameň k novšej úprave nebol overený.")
-    ])
-  ], 2),
-  Text("VECNÝ ROZDIEL A PRAKTICKÝ DÔSLEDOK ALEBO MEDZERA V OVERENÍ"),
-  Badge("STAV KOREŠPONDENCIE", "neutral")
-])
-root = Stack([
-  Badge("NÁZOV ZVOLENÉHO REŽIMU", "neutral"),
-  Heading("TÉMA", 1),
-  Callout("HLAVNÉ ROZDIELY ALEBO ZÁVER O POUŽITEĽNOSTI", "ZISTENIE, PODMIENKA A ROZHODUJÚCA CITÁCIA PODĽA REŽIMU", "info"),
-  issue1,
-  Stack([
-    Card("Rozhodné dátumy", [ActionList(timeline.rows)]),
-    Card("Čo ešte overiť", [ActionList(review.rows)])
-  ], 2),
-  Card("Pramene", [ActionList(sources.rows, "Oficiálne pramene sa nepodarilo overiť.")]),
-  Text("DÁTUM OVERENIA ZDROJOV")
-])
+report = Query("data", {name:"report"}, {rows:[],total:0})
+root = Stack([LegalComparisonReport(report.rows)])
 ```
+
+`datasets.report` má `rows: [REPORT]`, `total: 1`, `revision` označujúcu toto overenie, `asOf` (čas overenia v milisekundách od epochy) a `truncated: false`. `REPORT` musí zodpovedať schéme z katalógu:
+
+- `version: 1`, `mode: "A"` alebo `"B"`, `title`, `introduction` a `verifiedAt` so skutočným dátumom overenia prameňov.
+- `summary: {title, text, citation?: {label, href?}}`: v A hlavné rozdiely; v B záver s rozhodujúcimi podmienkami a právnym dôvodom. Chýbajúci údaj alebo prameň musí byť uvedený tu aj pri dotknutej otázke.
+- `questions`: samostatný objekt pre každú otázku, vždy `{title, earlier, later, difference, impact, correspondence}`. Neprepájaj nesúvisiace ustanovenia do jednej dvojice.
+- Obe strany majú `{title, status?, condition?, provisions, missing?}`. `title` je skutočný názov predpisu alebo „Doterajšia právna úprava“. V B použiteľnosť označ `applicable`, `conditional`, `comparison` alebo `unknown`; konkrétne podmienky uveď v `condition`. V A `status` a `condition` použiteľnosti vynechaj. Model určuje právny záver, komponent ho iba zobrazuje.
+- Každé ustanovenie v `provisions` má `{title, text, citation: {label, href?}, version, excerpt?}`. `text` obsahuje vecný obsah aj rozhodujúce podmienky, `citation.label` presnú citáciu, `version` číslo predpisu, overenú časovú verziu a podľa potreby deň, ku ktorému sa znenie vyžiadalo. `href` je presný overený HTTPS odkaz. `excerpt` je voliteľný overený doslovný citát, ktorý bude rozbaliteľný; rozhodujúce podmienky nesmú byť skryté iba tam.
+- Pri nedostupnej strane ponechaj `provisions: []` a vysvetli `missing`; nevymýšľaj citáciu ani odkaz. Rozdiel a korešpondenciu pri chýbajúcom prameni nepotvrdzuj. Čiastočnú medzeru pri viacerých ustanoveniach tiež uveď v `missing` a zohľadni v závere.
+- Voliteľné `timeline: [{date, text, source?: {label, href?}}]` patrí iba do B a iba ak sú rozhodné dátumy relevantné. Údaje z otázky označ „Údaj zo zadania“. `review: [text]` obsahuje konkrétne údaje na doplnenie alebo overenie.
+- `sources: [{label, detail, href?}]` obsahuje overené pramene, časové verzie, skutočný názov použitej integrácie a hranicu overenia jej pôvodu. Pri webovom fallbacku to výslovne priznaj. `limitations` zachytí ostatné medze výsledku.
+
+Pred `view_create` skontroluj časové štítky pri každom zdroji aj ich súlad s textovou náhradou. Dátum overenia je historický údaj tohto reportu, po otvorení sa neprepisuje. Stav uloženia zobrazuje aplikácia, nevkladaj do reportu nemenné tvrdenie, že je neuložený.
+
+**Staršia verzia LAWOSS:** ak katalóg neobsahuje `LegalComparisonReport`, povedz, že značkové zobrazenie vyžaduje aktualizáciu LAWOSS, a poskytni plnohodnotný Markdown s rovnakými podmienkami, neistotami a citáciami. Nevytváraj namiesto návrhu zjednodušený report zo základných kariet. Pri zlyhaní nástroja tiež zachovaj úplný textový výsledok a priznaj chybu náhľadu.
 
 Po úspešnom vytvorení náhľadu uveď v chate režim, krátke zistenie a rozhodujúcu citáciu alebo medzeru v overení. Náhľad vzniká neuložený. Používateľ ho môže uložiť a znova otvoriť. Skill sám nič do spisu nezapisuje ani nemení dokumenty.

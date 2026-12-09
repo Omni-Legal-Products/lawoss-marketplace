@@ -15,9 +15,13 @@ Balík nemá strojovo deklarovanú závislosť (import vracia prázdne `requirem
 
 ## Náhľad v LAWOSS
 
-Aktuálna šablóna používa komponenty OpenUI a páruje znenia po otázkach. Uvádza vecný rozdiel, praktický dopad, podmienky a citované pramene s dátumom overenia. Šablóna používa responzívny rozklad OpenUI, ktorý v úzkom paneli ukladá obe strany jednej otázky pod seba. Plnohodnotný textový výstup zachováva rovnaké citácie a podmienky. Náhľad je pri vytvorení neuložený. Uloženie robí používateľ.
+Verzia 0.2.0 používa natívny komponent **LegalComparisonReport** z katalógu OpenUI. Komponent drží schválený [návrh LAWOSS](https://github.com/Omni-Legal-Products/lawoss-marketplace/tree/b8966ce34a22b433490641d3a4a16d436549b91d) v `docs/review/oz-2027`: skutočné logo, ornament, typografiu, záver, dve znenia ku každej otázke a pramene. Model dodáva štruktúrované právne údaje, nie vlastný vzhľad. Na úzkom paneli sa obe strany otázky zoradia pod seba. Rozbaliteľné citáty dopĺňajú viditeľné podmienky a citácie.
 
-Značková hlavička so skutočným logom a ornamentom podľa [vizuálneho návrhu](https://github.com/Omni-Legal-Products/lawoss-marketplace/tree/b8966ce34a22b433490641d3a4a16d436549b91d) v `docs/review/oz-2027` vyžaduje spoločný komponent alebo podporu renderera v produkte. Rozsah a prepojenie s produktovým PR sú predmetom špecifikácie 0021 (koordinačný PR #145).
+Režim A zobrazuje rozdiely bez štítkov použiteľnosti na prípad. Režim B zobrazuje záver a podmienky pri každej otázke, neistoty a podľa potreby časovú os. Pri chýbajúcom prameni nevznikne pozitívny štítok použiteľnosti. Dátum overenia ostáva zachovaný po uložení a otvorení.
+
+Náhľad vzniká neuložený a ukladá ho používateľ. Úplná textová náhrada obsahuje rovnaké podmienky a citácie. Ak staršia alfa komponent nemá, skill poskytne text a vysvetlí potrebu aktualizácie LAWOSS. Návrh nenahrádza prefarbenými základnými kartami.
+
+Produktová implementácia a akceptácia nadväzujú na koordinačný PR #145. Balík je skill-only, napísaný priamo v tomto repozitári; jeho distribučná evidencia patrí do `releases.json` pod `inRepoSkills`. Neobsahuje vlastný server ani nové pripojenie.
 
 ## Overenia balíka `db2427e`
 
@@ -36,8 +40,10 @@ Náhľad bežného prípadu vznikol neuložený a tester ho ovládaním „Ulož
 
 Opakovaná natívna skúška na commite `d924aba0cd8a0381d72acc6e37bb6958f24c029d` overila v jedinom syntetickom prípade s vyžiadaným OpenUI dve párové karty, rozlíšenie účinného doterajšieho znenia od budúceho nového znenia a zhodné označenie verzií v textovej náhrade. Skúška použila ten istý build, model a testovacie pripojenie.
 
+## Akceptácia verzie 0.2.0
+
+Nová skúška 9. 12. 2026 overila automatický aj výslovný výber A/B, živý Slov-Lex importovaný z LAWOSS Marketplace, vypnutý a chýbajúci konektor, podmienené závery, natívne zobrazenie a uloženie s opätovným otvorením. Podrobnosti, hranice overenia a snímky sú v [zázname akceptácie](../../docs/review/oz-2027/acceptance-0.2.0.md).
+
 ## Pred vydaním
 
-Na finálnom commite treba v LAWOSS zopakovať automatický aj výslovný výber oboch režimov, všetky právne a zdrojové scenáre zo specu, natívne zobrazenie bežného výsledku aj neistoty, textový výstup, uloženie a opätovné otvorenie používateľom. Test izolovaného profilu má doložiť pripojený, vypnutý aj chýbajúci Slov-Lex a automatickú voľbu správneho konektora. Pri opakovanej skúške skontrolovať aj štítok už účinnej verzie vyžiadanej k budúcemu dňu, párovanie do dvoch kariet a snímky finálneho zobrazenia v LAWOSS.
-
-Balík je rozpracovaný v Marketplace PR #50. Zaradenie do slovenskej sekcie a vydanie čakajú na tímové schválenie špecifikácie, dokončenie produktových závislostí, overenie v LAWOSS a schválenie finálneho balíka správcom Marketplace.
+Lokálna implementácia ešte nie je vydaná alfa. Treba publikovať skontrolovanú revíziu Marketplace, pripnúť ju do produktového katalógu, dokončiť produktové CI a získať schválenie správcu. Historické skúšky vyššie dokumentujú vývoj; aktuálny rozsah overenia určuje záznam akceptácie 0.2.0.
