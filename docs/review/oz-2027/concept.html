@@ -1,0 +1,170 @@
+<!doctype html><html lang="sk" class="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>LAWOSS · návrh porovnania OZ</title><style>
+
+
+
+:root {
+  
+  --lw-font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lw-font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --lw-font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  
+  
+  --lw-radius-xs: 6px;
+  --lw-radius-sm: 8px;
+  --lw-radius-md: 10px;
+  --lw-radius-lg: 12px;
+  --lw-radius-xl: 14px;
+  --lw-radius-2xl: 18px;
+  --lw-radius-3xl: 22px;
+  --lw-radius-panel: 14px;
+
+  
+  --lw-gold: #c9a24a;
+  --lw-gold-hi: #f2d788;
+  --lw-on-gold: #1a1408;
+  --lw-metal: linear-gradient(100deg, #b98d3f 0%, #e7c46a 38%, #f7de94 50%, #d0a24b 64%, #aa8039 100%);
+  --lw-gold-glow: 0 8px 28px -10px rgba(201, 162, 74, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  --lw-gold-glow-hover: 0 12px 34px -10px rgba(201, 162, 74, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --lw-hot: #b3261e;
+  --lw-panel: linear-gradient(180deg, rgba(13, 27, 42, 0.035), rgba(13, 27, 42, 0.012)), var(--lw-surface);
+  --lw-panel-hairline: linear-gradient(90deg, transparent, rgba(201, 162, 74, 0.55), transparent);
+  --lw-panel-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 18px 40px -30px rgba(13, 27, 42, 0.35);
+  --lw-ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --lw-gold-ink: rgba(201, 162, 74, 0.18);
+  --lw-duration-seal: 550ms;
+
+  
+  --lw-gold-gloss: linear-gradient(180deg, #f3df9a 0%, #d9b45c 42%, #b88f38 100%);
+  --lw-gold-gloss-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -1px 0 rgba(60, 40, 0, 0.35), 0 8px 26px rgba(201, 162, 74, 0.3);
+  --lw-gold-gloss-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(60, 40, 0, 0.35), 0 12px 34px rgba(201, 162, 74, 0.42);
+  --lw-gold-sheen: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  --lw-gold-focus: #f3df9a;
+  --lw-gold-glaze: linear-gradient(180deg, rgba(243, 223, 154, 0.16), rgba(184, 143, 56, 0.07));
+  --lw-gold-glaze-border: rgba(217, 180, 92, 0.38);
+  --lw-gold-glaze-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 22px rgba(201, 162, 74, 0.1);
+  --lw-gold-glaze-sheen: linear-gradient(100deg, transparent, rgba(255, 240, 190, 0.22), transparent);
+  
+  --lw-gold-glaze-text: #8c6a1f;
+  --lw-duration-changed: 1200ms;
+
+  
+  --lw-canvas: #f6f7f9;
+  --lw-surface: #ffffff;
+  --lw-surface-hover: #f1f3f6;
+  --lw-sunken: #edf0f4;
+  --lw-sidebar: #0d1b2a;
+  --lw-overlay: #ffffff;
+
+  --lw-text-primary: #0d1b2a;
+  --lw-text-secondary: #42586e;
+  --lw-text-tertiary: #66758a;
+  --lw-text-placeholder: #9aa6b8;
+
+  --lw-accent: #8c6a1f;
+  --lw-accent-hover: #a8832e;
+  --lw-accent-active: #7a5b12;
+  --lw-accent-fg: #ffffff;
+  --lw-accent-soft: rgba(201, 162, 74, 0.14);
+  --lw-accent-soft-hover: rgba(201, 162, 74, 0.22);
+  --lw-accent-border: rgba(140, 106, 31, 0.45);
+
+  --lw-success: #1f7a4c;
+  --lw-success-soft: rgba(31, 122, 76, 0.12);
+  --lw-warning: #b4560f;
+  --lw-warning-soft: rgba(180, 86, 15, 0.12);
+  --lw-danger: #b3261e;
+  --lw-danger-hover: #9a1f18;
+  --lw-danger-soft: rgba(179, 38, 30, 0.12);
+
+  --lw-focus-ring: 0 0 0 2px var(--lw-canvas), 0 0 0 4px #c9a24a;
+  --lw-focus-ring-navy: 0 0 0 2px var(--lw-canvas), 0 0 0 4px #0d1b2a;
+}
+
+.dark,
+[data-theme="dark"] {
+  --lw-gold: #c9a24a;
+  --lw-gold-hi: #f2d788;
+  --lw-gold-glaze-text: #f6e9bf;
+  --lw-hot: #e8836b;
+  --lw-panel: linear-gradient(180deg, rgba(233, 228, 218, 0.045), rgba(233, 228, 218, 0.015)), var(--lw-surface);
+  --lw-panel-shadow: inset 0 1px 0 rgba(233, 228, 218, 0.06), 0 18px 40px -28px rgba(0, 0, 0, 0.6);
+
+  
+  --lw-canvas: #0a0e14;
+  --lw-surface: #10171f;
+  --lw-surface-hover: #141c26;
+  --lw-sunken: #0c1219;
+  --lw-sidebar: #0a0e14;
+  --lw-overlay: #141c26;
+
+  
+  --lw-text-primary: #e9e4da;
+  --lw-text-secondary: #a8b0ba;
+  --lw-text-tertiary: #75808c;
+  --lw-text-placeholder: #5c6875;
+  --lw-text-inverse: #0a0e14;
+  --lw-text-on-navy: #e9e4da;
+  --lw-ink: #e9e4da;
+
+  
+  --lw-border-subtle: rgba(233, 228, 218, 0.08);
+  --lw-border: rgba(233, 228, 218, 0.14);
+  --lw-border-strong: rgba(233, 228, 218, 0.26);
+  --lw-border-inverse: rgba(10, 14, 20, 0.4);
+
+  
+  --lw-accent: #c9a24a;
+  --lw-accent-hover: #e3c46e;
+  --lw-accent-active: #b8913c;
+  --lw-accent-fg: #0a0e14;
+  --lw-accent-soft: rgba(201, 162, 74, 0.12);
+  --lw-accent-soft-hover: rgba(201, 162, 74, 0.2);
+  --lw-accent-border: rgba(201, 162, 74, 0.55);
+
+  
+  --lw-primary: #e9e4da;
+  --lw-primary-hover: #ffffff;
+  --lw-primary-active: #d6d0c4;
+  --lw-primary-fg: #0a0e14;
+
+  --lw-hover: rgba(233, 228, 218, 0.04);
+  --lw-active: rgba(233, 228, 218, 0.07);
+  --lw-selected: rgba(201, 162, 74, 0.12);
+
+  --lw-success: #8dbb8f;
+  --lw-success-soft: rgba(141, 187, 143, 0.14);
+  --lw-warning: #d89a4e;
+  --lw-warning-soft: rgba(216, 154, 78, 0.14);
+  --lw-danger: #d9776b;
+  --lw-danger-hover: #e08e84;
+  --lw-danger-soft: rgba(217, 119, 107, 0.14);
+
+  --lw-focus-ring: 0 0 0 2px var(--lw-canvas), 0 0 0 4px #c9a24a;
+  --lw-focus-ring-navy: 0 0 0 2px var(--lw-canvas), 0 0 0 4px #c9a24a;
+
+  
+  --lw-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --lw-shadow-sm: 0 2px 6px -1px rgba(0, 0, 0, 0.5);
+  --lw-shadow-md: 0 10px 28px -12px rgba(0, 0, 0, 0.65);
+  --lw-shadow-lg: 0 18px 44px -18px rgba(0, 0, 0, 0.75);
+  --lw-shadow-pop: 0 14px 36px -14px rgba(0, 0, 0, 0.7);
+}
+
+
+.dark ::selection,
+[data-theme="dark"] ::selection {
+  background: var(--lw-gold-ink);
+  color: var(--lw-text-primary);
+}
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+  scrollbar-color: var(--lw-border) transparent;
+}
+
+
+*{box-sizing:border-box}body{margin:0;background:var(--lw-canvas);color:var(--lw-text-primary);font:16px/1.6 Plex,var(--lw-font-sans)}.note{padding:9px 24px;text-align:center;background:var(--lw-surface);font-size:12px;color:var(--lw-text-secondary);border-bottom:1px solid var(--lw-border-subtle)}main{max-width:1180px;margin:auto;padding:32px 40px 48px}header{display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:12px;font-family:Georgia,serif;font-size:23px;letter-spacing:3px}.brand svg{width:37px;height:42px}.date{font-size:13px;color:var(--lw-text-secondary)}.title{position:relative;padding:36px 0 30px;border-bottom:1px solid var(--lw-border);overflow:hidden}.title h1{max-width:700px;font-size:40px;font-weight:500;line-height:1.16;letter-spacing:-1px;margin:9px 0 16px}.title p{margin:0;color:var(--lw-text-secondary);max-width:700px}.title small{color:var(--lw-gold-hi);font-size:14px}.ornament{position:absolute;right:10px;top:17px;width:175px;height:175px;opacity:.13;pointer-events:none}.ornament svg{width:100%;height:100%}.ornament::before,.ornament::after{content:'';position:absolute;inset:-12px;border:1px solid var(--lw-gold);border-radius:50%}.ornament::after{inset:-24px;border-style:dotted}.conclusion{margin:28px 0;padding:24px 28px;border:1px solid var(--lw-gold-glaze-border);border-radius:var(--lw-radius-panel);background:var(--lw-panel);position:relative}.conclusion:before{content:'';position:absolute;top:-1px;left:8%;right:8%;height:1px;background:var(--lw-panel-hairline)}.label{font-size:13px;color:var(--lw-gold-hi);margin-bottom:6px}.conclusion h2{font-size:23px;font-weight:500;margin:0 0 8px}.conclusion p{margin:0;color:var(--lw-text-secondary);max-width:900px}.source{color:var(--lw-gold-hi);text-decoration:none;border-bottom:1px solid var(--lw-accent-border);font-size:13px}a:hover{text-decoration:underline}a:focus-visible,summary:focus-visible{outline:2px solid var(--lw-gold-hi);outline-offset:5px}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:22px}.law{border:1px solid var(--lw-border);border-radius:var(--lw-radius-panel);background:var(--lw-surface);overflow:hidden}.law-head{padding:24px 24px 20px;border-bottom:1px solid var(--lw-border-subtle)}.law-head h2{font-size:23px;font-weight:500;margin:12px 0 4px}.law-head p{font-size:13px;color:var(--lw-text-secondary);margin:0}.tag{display:inline-flex;font-size:12px;padding:3px 9px;border-radius:20px;border:1px solid var(--lw-accent-border);color:var(--lw-gold-hi);background:var(--lw-accent-soft)}.tag.neutral{border-color:var(--lw-border);color:var(--lw-text-secondary);background:transparent}.law-body{padding:22px 24px}.law-body h3{margin:0 0 7px;font-size:16px;font-weight:500}.law-body p{margin:0 0 14px;color:var(--lw-text-secondary);font-size:15px}.law-body article+article{border-top:1px solid var(--lw-border-subtle);padding-top:17px;margin-top:18px}details{margin-top:16px;font-size:13px}summary{cursor:pointer;color:var(--lw-gold-hi)}.excerpt{padding:12px;border-left:2px solid var(--lw-gold);margin-top:10px}.difference{display:grid;grid-template-columns:200px 1fr;gap:26px;margin:26px 0 32px;padding:0 5px}.difference h2{font-size:17px;font-weight:500;margin:0}.difference p{font-size:15px;color:var(--lw-text-secondary);margin:0}.difference small{display:block;color:var(--lw-text-tertiary);font-size:12px;margin-top:8px}.bottom{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;border-top:1px solid var(--lw-border);padding-top:26px}.bottom h2{font-size:18px;font-weight:500;margin:0 0 20px}.timeline{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}.event{border-top:1px solid var(--lw-border-strong);padding-top:15px;position:relative}.event:before{content:'';position:absolute;top:-4px;left:0;width:7px;height:7px;background:var(--lw-text-tertiary);border-radius:50%}.event.pivot:before{background:var(--lw-gold)}.event strong{font-size:14px;font-weight:500}.event p,.open p{font-size:13px;color:var(--lw-text-secondary);margin:7px 0}.event small{font-size:11px;color:var(--lw-text-tertiary)}.open{padding:0 0 0 28px;border-left:1px solid var(--lw-border)}.open p{padding-left:16px;position:relative}.open p:before{content:'·';position:absolute;left:0;color:var(--lw-gold)}footer{margin-top:32px;padding-top:15px;border-top:1px solid var(--lw-border-subtle);font-size:12px;color:var(--lw-text-tertiary);display:flex;justify-content:space-between;gap:20px}
+@media(max-width:720px){main{padding:24px 20px}.title h1{font-size:32px}.ornament{right:-70px;opacity:.07}.comparison,.bottom{grid-template-columns:1fr}.difference{grid-template-columns:1fr;gap:10px}.open{padding:0;border:0}.conclusion{padding:20px}.date{max-width:140px;text-align:right}.timeline{gap:10px}footer{display:block}.title{padding-top:28px}}@media print{body{background:white;color:#0d1b2a}.note{display:none}.law,.conclusion{background:white}p{color:#42586e!important}a{color:#8c6a1f!important}}
+</style><body><div class="note">Vizuálny návrh pre revíziu · syntetický prípad · tento vzhľad zatiaľ nie je súčasťou PR #50</div><main><header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="154 102 172 188" role="img" aria-label="LAWOSS"><defs><linearGradient id="gold" x1="0.12" y1="1" x2="0.82" y2="0"><stop stop-color="#AA8039"/><stop offset=".27" stop-color="#D0A24B"/><stop offset=".5" stop-color="#F2D788"/><stop offset=".58" stop-color="#E7C46A"/><stop offset=".8" stop-color="#B98D3F"/><stop offset="1" stop-color="#F7DE94"/></linearGradient></defs><g fill="url(#gold)"><path d="M222 258 A73 73 0 1 1 258 258" fill="none" stroke="url(#gold)" stroke-width="5"/><path d="M193 152H287V160H193ZM199 165H281V173H199ZM204 181H226V260H217V194Q217 184 204 181ZM236 181H244V261H236ZM254 181H276Q263 184 263 194V258L254 261Z"/></g></svg><span>LAWOSS</span></div><div class="date">Pramene overené<br>9. decembra 2026</div></header><section class="title"><div class="ornament" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="154 102 172 188" role="img" aria-label="LAWOSS"><defs><linearGradient id="gold" x1="0.12" y1="1" x2="0.82" y2="0"><stop stop-color="#AA8039"/><stop offset=".27" stop-color="#D0A24B"/><stop offset=".5" stop-color="#F2D788"/><stop offset=".58" stop-color="#E7C46A"/><stop offset=".8" stop-color="#B98D3F"/><stop offset="1" stop-color="#F7DE94"/></linearGradient></defs><g fill="url(#gold)"><path d="M222 258 A73 73 0 1 1 258 258" fill="none" stroke="url(#gold)" stroke-width="5"/><path d="M193 152H287V160H193ZM199 165H281V173H199ZM204 181H226V260H217V194Q217 184 204 181ZM236 181H244V261H236ZM254 181H276Q263 184 263 194V258L254 261Z"/></g></svg></div><small>Občianske právo · Slovenská republika</small><h1>Odstúpenie od zmluvy<br>pri nesplnení</h1><p>Zmluva z júna 2027, nesplnenie v auguste 2027.<br>Porovnanie doterajšej úpravy s novým Občianskym zákonníkom.</p></section><section class="conclusion"><div class="label">Právo použiteľné na tento prípad</div><h2>Stará zmluva spravidla zostáva v doterajšom režime.</h2><p>Za predpokladu bežnej občianskoprávnej zmluvy, bez osobitnej výnimky a bez písomnej voľby nového práva. Neskorší dátum nesplnenia sám právny režim neprepína.</p><a class="source" href="https://static.slov-lex.sk/static/SK/ZZ/2026/260/20270701.html" target="_blank" rel="noopener">§ 1893 ods. 3 a 4 zákona č. 260/2026 Z. z.</a></section><div class="comparison"><section class="law"><div class="law-head"><span class="tag">Predbežne použiteľná úprava</span><h2>Doterajší Občiansky zákonník</h2><p>40/1964 Zb. · znenie od 31. 7. 2026 do 30. 6. 2027</p></div><div class="law-body"><article><h3>Dodatočná primeraná lehota</h3><p>Pri nesplnení ani v dodatočnej primeranej lehote vzniká veriteľovi právo odstúpiť. Pri deliteľnom plnení sa odstúpenie môže týkať jednotlivých plnení.</p><a class="source" href="https://static.slov-lex.sk/static/SK/ZZ/1964/40/20260731.html" target="_blank" rel="noopener">§ 517 ods. 1 · otvoriť časové znenie</a><details><summary>Rozhodujúca formulácia</summary><div class="excerpt">„Ak ho nesplní ani v dodatočnej primeranej lehote poskytnutej mu veriteľom, má veriteľ právo od zmluvy odstúpiť“</div></details></article></div></section><section class="law"><div class="law-head"><span class="tag neutral">Na porovnanie, nie automaticky na tento prípad</span><h2>Nový Občiansky zákonník</h2><p>260/2026 Z. z. · vyhlásené budúce znenie od 1. 7. 2027</p></div><div class="law-body"><article><h3>Podstatné nesplnenie</h3><p>Odstúpenie je možné pri podstatnom nesplnení. Právo sa musí vykonať bez zbytočného odkladu; zánik práva alebo trvanie na plnení vedú k režimu § 546.</p><a class="source" href="https://static.slov-lex.sk/static/SK/ZZ/2026/260/20270701.html" target="_blank" rel="noopener">§ 545 · otvoriť časové znenie</a></article><article><h3>Nepodstatné nesplnenie</h3><p>Spravidla treba dodatočnú primeranú lehotu. Ak dlžník vyhlási, že dlh nesplní, možno odstúpiť aj bez nej alebo pred jej uplynutím.</p><a class="source" href="https://static.slov-lex.sk/static/SK/ZZ/2026/260/20270701.html" target="_blank" rel="noopener">§ 546 · otvoriť časové znenie</a></article></div></section></div><section class="difference"><h2>Čo sa vecne mení</h2><div><p>Nová úprava výslovne rozlišuje intenzitu nesplnenia a od nej odvíja postup odstúpenia. Pri riešenom prípade je prvým krokom určenie rozhodného práva a overenie zmluvných aj osobitných pravidiel.</p><small>Tematická korešpondencia je kandidát na overenie. Nejde o potvrdenú úplnú ekvivalenciu ustanovení.</small></div></section><div class="bottom"><section><h2>Rozhodné dátumy</h2><div class="timeline"><div class="event"><strong>Jún 2027</strong><p>Uzavretie zmluvy</p><small>Údaj zo zadania</small></div><div class="event pivot"><strong>1. júl 2027</strong><p>Účinnosť nového OZ</p><a class="source" href="https://static.slov-lex.sk/static/SK/ZZ/2026/260/20270701.html" target="_blank" rel="noopener">§ 1920</a></div><div class="event"><strong>August 2027</strong><p>Nesplnenie dlhu</p><small>Údaj zo zadania</small></div></div></section><section class="open"><h2>Čo ešte overiť</h2><p>Zmluvu, postavenie strán, osobitnú úpravu a prípadnú písomnú voľbu nového práva.</p><p>Splatnosť, obsah a doručenie výzvy, dodatočnú lehotu a reakciu dlžníka.</p></section></div><footer><span>Pracovný podklad na kontrolu advokátom. Náhľad nie je uložený do spisu.</span><span>LAWOSS · OZ 2027</span></footer></main></body></html>
