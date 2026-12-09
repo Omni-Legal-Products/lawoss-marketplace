@@ -1,7 +1,7 @@
 {
   "name": "oz-2027-prechod",
   "version": "0.1.0",
-  "description": "Slovenský skill pre prechod medzi OZ 40/1964 Zb. a 260/2026 Z. z. v konkrétnej veci.",
+  "description": "Porovná slovenskú úpravu pred a po prechode na nový OZ alebo určí použiteľné právo na prípad. V LAWOSS používa zapnutý Slov-Lex z Marketplace.",
   "author": {
     "name": "LAWOSS"
   },

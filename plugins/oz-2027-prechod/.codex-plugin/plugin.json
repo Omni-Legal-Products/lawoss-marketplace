@@ -1,7 +1,7 @@
 {
   "name": "oz-2027-prechod",
   "version": "0.1.0",
-  "description": "Slovenský skill pre rozhodné právo a cielené porovnanie OZ 40/1964 Zb. a 260/2026 Z. z. pri prechode od 1. júla 2027.",
+  "description": "Porovná slovenskú úpravu pred a po prechode na nový OZ alebo určí použiteľné právo na prípad. V LAWOSS používa zapnutý Slov-Lex z Marketplace.",
   "author": {
     "name": "LAWOSS"
   },
@@ -9,8 +9,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "OZ 2027 — prechod",
-    "shortDescription": "Rozhodné právo · starý a nový OZ",
-    "longDescription": "Pri slovenskej súkromnoprávnej veci prechádzajúcej cez 1. júl 2027 rozlíši právny režim jednotlivých otázok a cielene porovná overené ustanovenia. Balík je iba čítací skill; neobsahuje MCP ani prihlasovacie údaje.",
+    "shortDescription": "Porovnanie OZ a použiteľné právo · vyžaduje Slov-Lex",
+    "longDescription": "Porovná slovenskú úpravu pred a po prechode na nový OZ alebo určí použiteľné právo na prípad. V LAWOSS používa zapnutý Slov-Lex z Marketplace.",
     "developerName": "LAWOSS",
     "category": "Productivity",
     "capabilities": [
@@ -18,7 +18,8 @@
       "Research"
     ],
     "defaultPrompt": [
-      "Občianskoprávna zmluva bola uzavretá v júni 2027 a dlžník v auguste nesplnil dlh. Porovnaj všeobecné podmienky odstúpenia v starom a novom OZ a odlíš účinnosť predpisov od ich použitia na zmluvu. Ak je dostupné OpenUI, zobraz režim, dátumy a pramene v náhľade."
+      "Porovnaj odstúpenie pri nesplnení podľa doterajšej úpravy a nového OZ. Uveď časové znenia, rozdiely a praktické dôsledky.",
+      "Zmluva z júna 2027 bola porušená v auguste 2027. Ktorá úprava odstúpenia sa použije? Zobraz podmienky, znenia a pramene v OpenUI."
     ]
   }
 }
