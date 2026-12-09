@@ -179,6 +179,13 @@
       "path": "plugins/lawoss-remote-skills",
       "distribution": "skill-only",
       "reviewDate": "2026-11-19"
+    },
+    {
+      "name": "oz-2027-prechod",
+      "repository": "Omni-Legal-Products/lawoss-marketplace",
+      "path": "plugins/oz-2027-prechod",
+      "distribution": "skill-only",
+      "reviewDate": "2026-12-09"
     }
   ]
 }
