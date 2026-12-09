@@ -18,7 +18,7 @@
       "Research"
     ],
     "defaultPrompt": [
-      "Zmluva bola uzavretá v júni 2027 a porušená v auguste 2027. Urči rozhodné právo a oddeľ účinnosť predpisu od jeho použitia na túto vec."
+      "Občianskoprávna zmluva bola uzavretá v júni 2027 a dlžník v auguste nesplnil dlh. Porovnaj všeobecné podmienky odstúpenia v starom a novom OZ a odlíš účinnosť predpisov od ich použitia na zmluvu. Ak je dostupné OpenUI, zobraz režim, dátumy a pramene v náhľade."
     ]
   }
 }

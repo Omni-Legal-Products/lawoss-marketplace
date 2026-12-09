@@ -66,4 +66,10 @@ Ak chýba text alebo dátum, tabuľku pre sporný riadok nenahrádzaj voľným o
 
 ## Výstup
 
-Začni krátkym podmieneným záverom pre každú právnu otázku. Potom uveď cielenú porovnávaciu tabuľku, presné citácie s odkazmi, tri dátumy, overené a chýbajúce skutkové údaje a otvorené právne otázky. Vždy odlíš **účinnosť verzie** od **použitia na daný skutok**. Pred použitím výstupu v podaní, zmluve alebo pri stanovení lehoty musí advokát potvrdiť rozhodujúce skutkové údaje a právny záver. Skill sám nič do spisu nezapisuje ani nemení dokumenty.
+Začni krátkym podmieneným záverom pre každú právnu otázku. Potom uveď cielenú porovnávaciu tabuľku, presné citácie s odkazmi, tri dátumy, overené a chýbajúce skutkové údaje a otvorené právne otázky. Vždy odlíš **účinnosť verzie** od **použitia na daný skutok**. Pred použitím výstupu v podaní, zmluve alebo pri stanovení lehoty musí advokát potvrdiť rozhodujúce skutkové údaje a právny záver. Ak OpenUI v relácii nie je dostupné, použi textový výstup.
+
+### Interaktívne porovnanie v LAWOSS
+
+Ak relácia sprístupňuje `view_catalog` a `view_create`, použi [šablónu OpenUI](references/openui-report.md). V náhľade ukáž právny dôvod prechodného režimu, staré a nové znenie vedľa seba, rozhodné dátumy a odkazy na overené ustanovenia. Zobraz aj chýbajúci prameň alebo skutkový údaj, ak môže zmeniť záver. Do náhľadu prenes len údaje potrebné na porovnanie. Skutkové údaje prevzaté iba zo zadania tak aj označ.
+
+Po vytvorení náhľadu uveď v chate podmienený záver s rozhodujúcou citáciou, otvorené otázky a potrebu potvrdenia advokátom. Ak nástroj nevráti platný náhľad, vráť úplné textové porovnanie. Náhľad zostáva neuložený, kým ho používateľ neuloží. Skill sám nič do spisu nezapisuje ani nemení dokumenty.
