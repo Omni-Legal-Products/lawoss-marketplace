@@ -61111,6 +61111,25 @@ var init_client = __esm({
   }
 });
 
+// dist/src/providers/justice/query.js
+function toJusticeAllTermsQuery(query) {
+  const trimmed = query?.trim();
+  if (!trimmed || SEARCH_SYNTAX.test(trimmed)) {
+    return null;
+  }
+  const terms = trimmed.split(/\s+/).filter((term) => term.length > 1);
+  return terms.length >= 2 ? terms.join(" AND ") : null;
+}
+var SEARCH_SYNTAX, JUSTICE_ALL_TERMS_NOTE, JUSTICE_ALL_TERMS_FALLBACK_NOTE;
+var init_query = __esm({
+  "dist/src/providers/justice/query.js"() {
+    "use strict";
+    SEARCH_SYNTAX = /["()*?~:+\\]|(?:^|\s)-|\b(?:AND|OR|NOT)\b/;
+    JUSTICE_ALL_TERMS_NOTE = "justice: query words were combined with AND (the Ministry index otherwise matches any one word). Put a phrase in quotes, or use OR explicitly, to search differently.";
+    JUSTICE_ALL_TERMS_FALLBACK_NOTE = "justice: no decision contains all query words, so the results match any of them and may be loosely related.";
+  }
+});
+
 // dist/src/domain/fallback-boundary.js
 function buildSearchFallbackBoundary(input2, totalResults) {
   if (totalResults > 0 || !isExactLookupInput(input2)) {
@@ -61622,6 +61641,7 @@ var init_provider = __esm({
     init_errors4();
     init_court_resolver();
     init_client();
+    init_query();
     init_provider_health();
     init_slovlex();
     init_fallback_boundary();
@@ -61654,11 +61674,15 @@ var init_provider = __esm({
           searchInput = { ...searchInput, courtId: resolution.guid };
           coverageNotes.push(`justice: courtName "${normalized.input.courtName}" was resolved to court "${resolution.matchedName}" (guidSud="${resolution.guid}") and applied as the court filter.`);
         }
-        const response = await this.#client.searchDecisions(searchInput);
-        const items = response.rozhodnutieList.map(mapJusticeDecisionSummary);
-        if (input2.provider === "auto") {
-          coverageNotes.push("Auto mode currently resolves to justice only.");
+        const allTermsQuery = toJusticeAllTermsQuery(searchInput.query);
+        let response = await this.#client.searchDecisions(allTermsQuery ? { ...searchInput, query: allTermsQuery } : searchInput);
+        if (allTermsQuery && response.numFound === 0) {
+          response = await this.#client.searchDecisions(searchInput);
+          coverageNotes.push(JUSTICE_ALL_TERMS_FALLBACK_NOTE);
+        } else if (allTermsQuery) {
+          coverageNotes.push(JUSTICE_ALL_TERMS_NOTE);
         }
+        const items = response.rozhodnutieList.map(mapJusticeDecisionSummary);
         return {
           total: response.numFound,
           items,
@@ -61668,8 +61692,7 @@ var init_provider = __esm({
           dedupApplied: false,
           coverageNotes: [
             ...coverageNotes,
-            "justice coverage is strongest for cross-court metadata. Full text usually depends on a public PDF.",
-            "Lower-court justice lookup is best-effort only. Some publicly visible decisions are not returned by the Ministry search index."
+            "justice: full text usually comes from a public PDF; the Ministry index does not return every published decision."
           ]
         };
       }
@@ -63721,7 +63744,7 @@ function detectNsudFulltextCorpusGap(input2) {
     return [];
   }
   return [
-    `nsud: query/citedLaw are matched by the NS SR portal's free-text index over decision text, and that index lags publication -- measured 2026-08-17, decision ids up to 245620 were indexed while 245700 and every later sampled id (head 246780) were not, even though all of them resolve by spisovaZnacka and expose full text. Recently published NS decisions can therefore be missing from any text-filtered nsud result, including find_decisions_by_law, which discovers its candidates through this same index. For recent NS decisions, filter by spisovaZnacka or by date range (served from the local index), or use provider="justice" with courtName="Najvy\u0161\u0161\xED s\xFAd Slovenskej republiky".`
+    `nsud: query/citedLaw use the NS SR portal's own text index, which covers only part of the decisions and lags publication (measured 2026-08-17 and 2026-12-10); find_decisions_by_law finds its NS candidates the same way. A short or empty result is not proof of absence. For NS case law on a topic also search provider="justice" with courtType="Najvy\u0161\u0161\xED s\xFAd SR"; for a known decision filter by spisovaZnacka, or by date range (served from the local index).`
   ];
 }
 function detectNsudDecisionFormUnavailable(input2) {
@@ -63786,8 +63809,6 @@ var init_provider3 = __esm({
           },
           dedupApplied: false,
           coverageNotes: [
-            "NS SR search is two-step: searchDecision IDs followed by getDecision detail fetches.",
-            "nsud coverage is strongest for Najvy\u0161\u0161\xED s\xFAd SR decisions and often includes inline text.",
             ...detectNsudSearchParamCollisions(input2),
             ...detectNsudFulltextCorpusGap(input2),
             ...await this.#verifyEmptyTextFilteredResult(input2, allIds.length),
@@ -65149,6 +65170,9 @@ function isoDateField(fieldLabel) {
     error: `${fieldLabel} must be an ISO calendar date in YYYY-MM-DD format (e.g. 2026-06-01)`
   });
 }
+function resolveWholeDecisionMaxChars(input2) {
+  return input2.maxCharsTotal ?? (input2.saving ? SAVED_WHOLE_DECISION_MAX_CHARS : INLINE_WHOLE_DECISION_MAX_CHARS);
+}
 function assertProviderAvailable(registry2, providerId) {
   const provider = registry2.get(providerId);
   if (!provider) {
@@ -65162,7 +65186,7 @@ function resolveSearchProvider(provider) {
   }
   return provider;
 }
-var SearchDecisionsInputSchema, SearchDecisionsResultSchema, GetDecisionDetailInputSchema, GetDecisionByReferenceInputSchema, GetDecisionMarkdownByReferenceInputSchema, ExportDecisionMarkdownByReferenceInputSchema, ExportDecisionMarkdownInputSchema, SearchCourtsInputSchema, SearchCourtsResultSchema, ResolveDecisionIdentityInputSchema, ResolveDecisionIdentityResultSchema, BatchGetDecisionSummariesInputSchema, FindDecisionsByLawInputSchema, RelatedSlovlexContextInputSchema, RelatedSlovlexContextResultSchema, DownloadDecisionDocumentInputSchema, DownloadDecisionDocumentResultSchema, GetDecisionTextInputSchema, ProviderCapabilitySchema, ProviderCoverageProfileSchema, ProviderHealthSchema, GetProviderHealthResultSchema, PollRecentDecisionsInputSchema;
+var SearchDecisionsInputSchema, SearchDecisionsResultSchema, GetDecisionDetailInputSchema, GetDecisionByReferenceInputSchema, GetDecisionMarkdownByReferenceInputSchema, ExportDecisionMarkdownByReferenceInputSchema, ExportDecisionMarkdownInputSchema, INLINE_WHOLE_DECISION_MAX_CHARS, SAVED_WHOLE_DECISION_MAX_CHARS, SearchCourtsInputSchema, SearchCourtsResultSchema, ResolveDecisionIdentityInputSchema, ResolveDecisionIdentityResultSchema, BatchGetDecisionSummariesInputSchema, FindDecisionsByLawInputSchema, RelatedSlovlexContextInputSchema, RelatedSlovlexContextResultSchema, DownloadDecisionDocumentInputSchema, DownloadDecisionDocumentResultSchema, GetDecisionTextInputSchema, ProviderCapabilitySchema, ProviderCoverageProfileSchema, ProviderHealthSchema, GetProviderHealthResultSchema, PollRecentDecisionsInputSchema;
 var init_provider_contracts = __esm({
   "dist/src/domain/provider-contracts.js"() {
     "use strict";
@@ -65213,7 +65237,7 @@ var init_provider_contracts = __esm({
       provider: SearchProviderSchema.default("auto"),
       reference: string2().trim().min(1),
       windowChars: number2().int().min(1e3).max(3e4).default(2e4),
-      maxCharsTotal: number2().int().min(1e3).max(5e5).default(5e5),
+      maxCharsTotal: number2().int().min(1e3).max(5e5).optional(),
       saveToDefaultPath: boolean2().default(false),
       savePath: string2().optional()
     });
@@ -65221,10 +65245,12 @@ var init_provider_contracts = __esm({
       provider: ProviderIdSchema,
       id: string2().min(1),
       windowChars: number2().int().min(1e3).max(3e4).default(2e4),
-      maxCharsTotal: number2().int().min(1e3).max(5e5).default(5e5),
+      maxCharsTotal: number2().int().min(1e3).max(5e5).optional(),
       saveToDefaultPath: boolean2().default(false),
       savePath: string2().optional()
     });
+    INLINE_WHOLE_DECISION_MAX_CHARS = 4e4;
+    SAVED_WHOLE_DECISION_MAX_CHARS = 5e5;
     SearchCourtsInputSchema = object({
       provider: _enum2(["auto", "justice"]).default("auto"),
       query: string2().trim().optional(),
@@ -65349,7 +65375,7 @@ function asToolResult(payload) {
     content: [
       {
         type: "text",
-        text: JSON.stringify(payload, null, 2)
+        text: JSON.stringify(payload)
       }
     ],
     structuredContent: payload
@@ -65933,14 +65959,23 @@ function buildWholeDecisionToolPayload(input2) {
       savedPathNote: SAVE_PATH_NOTE2
     } : {},
     ...input2.fullTextGuidance ? { readingGuidance: input2.fullTextGuidance } : {},
-    markdown: input2.exported.markdown
+    ...omitMarkdown(input2.exported) ? {
+      markdownChars: input2.exported.markdown.length,
+      markdownOmitted: true,
+      markdownOmittedNote: MARKDOWN_OMITTED_NOTE
+    } : { markdown: input2.exported.markdown }
   };
 }
-var SAVE_PATH_NOTE2;
+function omitMarkdown(exported) {
+  return exported.savedPath !== null && exported.markdown.length > INLINE_WHOLE_DECISION_MAX_CHARS;
+}
+var SAVE_PATH_NOTE2, MARKDOWN_OMITTED_NOTE;
 var init_whole_decision_tool_payload = __esm({
   "dist/src/tools/whole-decision-tool-payload.js"() {
     "use strict";
+    init_provider_contracts();
     SAVE_PATH_NOTE2 = "savePath is resolved on the MCP server host filesystem. In remote HTTP deployments, that path may not exist on the client machine running the agent.";
+    MARKDOWN_OMITTED_NOTE = "The export was saved to savedPath and is longer than the inline limit, so its markdown is not repeated here. Read the saved file, or read the decision in windows with get_decision_markdown / get_decision_markdown_by_reference.";
   }
 });
 
@@ -65948,12 +65983,12 @@ var init_whole_decision_tool_payload = __esm({
 function registerExportDecisionMarkdownTool(server, registry2) {
   server.registerTool("export_decision_markdown", {
     title: "Export Decision Markdown",
-    description: "Export stitched full-decision markdown for a known provider-local decision ID. Prefer get_decision_markdown for in-model reading of long decisions; use this for stitched export or savePath output.",
+    description: "Export stitched full-decision markdown for a known provider-local decision ID. Prefer get_decision_markdown for in-model reading of long decisions; use this for stitched export or savePath output. Inline output stops at 40 000 characters unless maxCharsTotal is set; a saved export defaults to 500 000 and is not repeated inline when longer.",
     inputSchema: ExportDecisionMarkdownInputSchema
   }, async (input2) => runExportDecisionMarkdown(input2, registry2));
   server.registerTool("get_decision_full_text", {
     title: "Get Decision Full Text",
-    description: "Compatibility alias for export_decision_markdown. Whole-decision outputs can exceed client token budgets; prefer get_decision_markdown for reading, and treat savePath as MCP-server filesystem output.",
+    description: "Compatibility alias for export_decision_markdown. Whole-decision outputs can exceed client token budgets; prefer get_decision_markdown for reading, and treat savePath as MCP-server filesystem output. Inline output stops at 40 000 characters unless maxCharsTotal is set.",
     inputSchema: ExportDecisionMarkdownInputSchema
   }, async (input2) => runExportDecisionMarkdown(input2, registry2));
 }
@@ -65973,7 +66008,10 @@ async function runExportDecisionMarkdown(input2, registry2) {
   const exported = await exportWholeDecisionMarkdown({
     detail,
     windowChars: parsed.windowChars,
-    maxCharsTotal: parsed.maxCharsTotal,
+    maxCharsTotal: resolveWholeDecisionMaxChars({
+      maxCharsTotal: parsed.maxCharsTotal,
+      saving: resolvedSavePath !== null
+    }),
     ...resolvedSavePath ? { savePath: resolvedSavePath } : {},
     getTextWindow: ({ offsetChars, maxChars }) => provider.getDecisionText({
       provider: parsed.provider,
@@ -66093,7 +66131,7 @@ async function maybeBuildIncludedFullText(input2) {
   const exported = await exportWholeDecisionMarkdown({
     detail: input2.decision,
     windowChars: 2e4,
-    maxCharsTotal: 5e5,
+    maxCharsTotal: INLINE_WHOLE_DECISION_MAX_CHARS,
     getTextWindow: ({ offsetChars, maxChars }) => readDecisionTextWindow({
       provider: input2.decision.provider,
       id: input2.decision.providerId,
@@ -66120,6 +66158,7 @@ function shouldIncludeFullText(input2) {
 var init_detail_full_text = __esm({
   "dist/src/tools/detail-full-text.js"() {
     "use strict";
+    init_provider_contracts();
     init_errors4();
     init_markdown_export();
     init_decision_text_cache();
@@ -66130,7 +66169,7 @@ var init_detail_full_text = __esm({
 function registerGetDecisionByReferenceTool(server, registry2) {
   server.registerTool("get_decision_by_reference", {
     title: "Get Decision By Reference",
-    description: "Resolve a decision by ECLI, spisova znacka, or provider-specific ID and return normalized decision detail. For long judgments, prefer get_decision_markdown_by_reference for windowed reading; view='full' may be large.",
+    description: `Resolve a decision by ECLI, spisova znacka, or provider-specific ID and return normalized decision detail. For long judgments, prefer get_decision_markdown_by_reference for windowed reading; view='full' or include=["fullText"] adds up to 40 000 characters of decision text; continue with continueFromOffset.`,
     inputSchema: GetDecisionByReferenceInputSchema
   }, async (input2) => {
     const parsed = GetDecisionByReferenceInputSchema.parse(input2);
@@ -66286,12 +66325,12 @@ var init_get_decision_by_reference = __esm({
 function registerExportDecisionMarkdownByReferenceTool(server, registry2) {
   server.registerTool("export_decision_markdown_by_reference", {
     title: "Export Decision Markdown By Reference",
-    description: "Resolve a decision by reference and export stitched full-decision markdown. Prefer get_decision_markdown_by_reference for in-model reading of long decisions; use this for stitched export or savePath output.",
+    description: "Resolve a decision by reference and export stitched full-decision markdown. Prefer get_decision_markdown_by_reference for in-model reading of long decisions; use this for stitched export or savePath output. Inline output stops at 40 000 characters unless maxCharsTotal is set; a saved export defaults to 500 000 and is not repeated inline when longer.",
     inputSchema: ExportDecisionMarkdownByReferenceInputSchema
   }, async (input2) => runExportDecisionMarkdownByReference(input2, registry2));
   server.registerTool("get_decision_full_text_by_reference", {
     title: "Get Decision Full Text By Reference",
-    description: "Compatibility alias for export_decision_markdown_by_reference. Whole-decision outputs can exceed client token budgets; prefer get_decision_markdown_by_reference for reading, and treat savePath as MCP-server filesystem output.",
+    description: "Compatibility alias for export_decision_markdown_by_reference. Whole-decision outputs can exceed client token budgets; prefer get_decision_markdown_by_reference for reading, and treat savePath as MCP-server filesystem output. Inline output stops at 40 000 characters unless maxCharsTotal is set.",
     inputSchema: ExportDecisionMarkdownByReferenceInputSchema
   }, async (input2) => runExportDecisionMarkdownByReference(input2, registry2));
 }
@@ -66330,7 +66369,10 @@ async function runExportDecisionMarkdownByReference(input2, registry2) {
   const exported = await exportWholeDecisionMarkdown({
     detail,
     windowChars: parsed.windowChars,
-    maxCharsTotal: parsed.maxCharsTotal,
+    maxCharsTotal: resolveWholeDecisionMaxChars({
+      maxCharsTotal: parsed.maxCharsTotal,
+      saving: resolvedSavePath !== null
+    }),
     ...resolvedSavePath ? { savePath: resolvedSavePath } : {},
     getTextWindow: ({ offsetChars, maxChars }) => provider.getDecisionText({
       provider: identity.provider,
@@ -66897,7 +66939,7 @@ var init_detail_treatment = __esm({
 function registerGetDecisionDetailTool(server, registry2) {
   server.registerTool("get_decision_detail", {
     title: "Get Decision Detail",
-    description: "Return normalized metadata for one Slovak court decision. For long judgments, prefer get_decision_markdown for windowed reading; view='full' may be large.",
+    description: `Return normalized metadata for one Slovak court decision. For long judgments, prefer get_decision_markdown for windowed reading; view='full' or include=["fullText"] adds up to 40 000 characters of decision text; continue with continueFromOffset.`,
     inputSchema: GetDecisionDetailInputSchema
   }, async (input2) => {
     const parsed = GetDecisionDetailInputSchema.parse(input2);
@@ -68530,7 +68572,7 @@ async function runSearchDecisionsTool(input2, registry2) {
 function registerSearchDecisionsTool(server, registry2) {
   server.registerTool("search_decisions", {
     title: "Search Decisions",
-    description: "Search Slovak court decisions across available providers. view=compact je r\xFDchly a token-\xFAsporn\xFD (\u017Eiadne sie\u0165ov\xE9 doh\u013Ead\xE1vanie, ~10\xD7 men\u0161ia odpove\u010F); view=standard/full zachov\xE1va pln\xE9 metad\xE1ta a text-readiness enrichment.",
+    description: 'Search Slovak court decisions across available providers. view=compact je r\xFDchly a token-\xFAsporn\xFD (\u017Eiadne sie\u0165ov\xE9 doh\u013Ead\xE1vanie, ~10\xD7 men\u0161ia odpove\u010F); view=standard/full zachov\xE1va pln\xE9 metad\xE1ta a text-readiness enrichment. justice: viac slov sa h\u013Ead\xE1 spolu (AND), fr\xE1zu daj do \xFAvodzoviek; NS SR k t\xE9me h\u013Eadaj cez provider="justice" a courtType="Najvy\u0161\u0161\xED s\xFAd SR".',
     inputSchema: SearchDecisionsInputSchema
   }, async (input2) => {
     const parsed = SearchDecisionsInputSchema.parse(input2);

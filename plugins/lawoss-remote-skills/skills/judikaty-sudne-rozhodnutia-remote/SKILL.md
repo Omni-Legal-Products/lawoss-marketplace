@@ -68,10 +68,8 @@ Rešerš s desiatkami volaní a celými textmi preto rýchlo minie limit predpla
   (najvyššie súdy, `availability: "text_available"`) a čítaj ich cez
   `get_decision_markdown_by_reference` s `maxChars` 6000 až 12000. Ďalšie okno pýtaj, len
   ak odôvodnenie ešte neprišlo.
-- **`get_decision_full_text`, `export_decision_markdown` a `view: "full"` nepoužívaj na
-  čítanie.** Vracajú najviac 40 000 znakov naraz (asi 13 000 tokenov); nálezy ÚS majú aj
-  150 000 znakov. Celý text na archiváciu ulož cez `saveToDefaultPath` (súbor vznikne tam,
-  kde beží server), nie do konverzácie.
+- **`get_decision_full_text` a `view: "full"` nepoužívaj na čítanie.** Vracajú najviac
+  40 000 znakov naraz (asi 13 000 tokenov); nálezy ÚS majú aj 150 000 znakov.
 - **Nepýtaj to isté dvakrát.** Rozhodnutie, ktoré už máš v kontexte, znova nesťahuj. Ak dva
   dotazy po sebe nevrátia nič nové, zastav sa, zhrň, čo máš, a navrhni používateľovi ďalší
   krok namiesto ďalších pokusov.
