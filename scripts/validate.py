@@ -254,6 +254,7 @@ def validate_lawoss_metadata(root: Path, names: list[str]) -> dict:
     require(isinstance(plugins, dict) and set(plugins) == set(names), "lawoss-catalog.json must describe exactly the catalog plugins")
     for name, plugin in plugins.items():
         require(kinds.get(plugin.get("category")) in {"jurisdiction", "general"}, f"plugin {name} needs a jurisdiction or general category")
+        require(isinstance(plugin.get("featured", False), bool), f"plugin {name} featured must be a boolean")
         codes = plugin.get("jurisdictions")
         require(isinstance(codes, list) and set(codes) <= JURISDICTIONS, f"plugin {name} has unknown jurisdictions")
         require(localized(plugin.get("title")) and localized(plugin.get("summary")), f"plugin {name} needs sk, cs, en and de title and summary")

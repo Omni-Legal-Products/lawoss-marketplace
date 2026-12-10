@@ -338,6 +338,9 @@ class MarketplaceValidationTest(unittest.TestCase):
         self.assertEqual(bundles["sk-zaklad"]["plugins"], ["slovlex", "orsr", "judikaty", "kalkulacky", "ruz", "rpo"])
         self.assertEqual(bundles["cz-zaklad"]["plugins"], ["esbirka", "judikatura-cz", "lhuty-kalkulacky-cz", "katastr-cz", "cz-agents", "eurlex-celex"])
         self.assertTrue(bundles["cz-zaklad"]["provisional"])
+        first_slovak = next(name for name, plugin in meta["plugins"].items() if plugin["category"] == "sk")
+        self.assertEqual(first_slovak, "oz-2027-prechod")
+        self.assertIs(meta["plugins"][first_slovak]["featured"], True)
         self.assertEqual(meta["plugins"]["google-workspace-gog"]["category"], "general")
         claude = json.loads(CLAUDE_CATALOG.read_text(encoding="utf-8"))
         orsr = next(plugin for plugin in claude["plugins"] if plugin["name"] == "orsr")
@@ -347,6 +350,8 @@ class MarketplaceValidationTest(unittest.TestCase):
             (lambda meta: meta["plugins"].pop("orsr"), "must describe exactly the catalog plugins"),
             (lambda meta: meta["bundles"][0]["plugins"].append("neexistuje"), "references unknown plugins"),
             (lambda meta: meta["plugins"]["orsr"]["title"].pop("de"), "needs sk, cs, en and de"),
+            (lambda meta: meta["plugins"]["orsr"].update(featured="false"), "featured must be a boolean"),
+            (lambda meta: meta["plugins"]["orsr"].update(featured=None), "featured must be a boolean"),
         ):
             with tempfile.TemporaryDirectory() as directory:
                 copied_root = self._copy_repository(directory)
