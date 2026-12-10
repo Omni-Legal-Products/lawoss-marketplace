@@ -36,7 +36,9 @@ MACOS_USER_PATH = re.compile("/" + r"Users/[^/\s]+/")
 WINDOWS_USER_PATH = re.compile(r"[A-Za-z]:\\" + r"Users\\[^\\\s]+\\")
 ALLOWED_PUBLIC_HOSTS = {"mcp.example.com", "www.crz.gov.sk", "fonts.googleapis.com", "github.com", "mcp.example.org"}
 # Official Czech public-sector sources read directly by the skill-only CZ plugins (reviewed 2026-10-22).
-ALLOWED_PUBLIC_HOSTS |= {"e-sbirka.gov.cz", "rozhodnuti.justice.cz", "rozhodnuti.nsoud.cz", "vyhledavac.nssoud.cz", "nalus.usoud.cz", "api-kn.cuzk.gov.cz", "registrace.cuzk.gov.cz", "isir.justice.cz", "isirws.cca.cz", "schemas.xmlsoap.org"}
+ALLOWED_PUBLIC_HOSTS |= {"e-sbirka.gov.cz", "rozhodnuti.justice.cz", "rozhodnuti.nsoud.cz", "vyhledavac.nssoud.cz", "nalus.usoud.cz", "api-kn.cuzk.gov.cz", "registrace.cuzk.gov.cz", "isir.justice.cz", "isirws.cca.cz", "isirpublicws.cca.cz", "schemas.xmlsoap.org"}
+# Official Slov-Lex statute pages linked by the Slovak Civil Code transition skill.
+ALLOWED_PUBLIC_HOSTS.add("static.slov-lex.sk")
 ALLOWED_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 PRIVATE_NETWORKS = tuple(
     ipaddress.ip_network(value)
@@ -131,6 +133,25 @@ def resolve_plugin_root(root: Path, source_path: str) -> Path:
     return plugin_root
 
 
+def validate_kataster_launcher(record: dict, plugin_root: Path, manifest: dict, root: Path) -> None:
+    """The public Python edition runs its reviewed wheel directly, without plugin-local code."""
+    require(record.get("distribution") == "pypi-stdio" and record.get("repository") == "braklo/kataster-mcp",
+            "Kataster requires its reviewed upstream source")
+    require(bool(re.fullmatch(r"[0-9a-f]{40}", record.get("commit", ""))), "reviewed Kataster commit required")
+    version, digest = record.get("version", ""), record.get("sha256", "")
+    require(bool(SEMVER.fullmatch(version)) and bool(re.fullmatch(r"[0-9a-f]{64}", digest)), "invalid Kataster wheel pin")
+    wheel = record.get("wheel", "")
+    filename = f"kataster_mcp-{version}-py3-none-any.whl"
+    pattern = re.escape("https://" + "files.pythonhosted.org") + r"/packages/[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{60}/"
+    require(bool(re.fullmatch(pattern + re.escape(filename), wheel)), "public Kataster wheel required")
+    args = ["--python", "3.13", "--from", wheel, "kataster-mcp"]
+    expected = {"kataster_sk": {"command": "uvx", "args": args, "startup_timeout_sec": 300}}
+    claude = load_json(plugin_root / ".claude-plugin/plugin.json", root)
+    require(manifest.get("mcpServers") == claude.get("mcpServers") == "./.mcp.json"
+            and load_json(plugin_root / ".mcp.json", root) == {"mcpServers": expected},
+            "Kataster requires the reviewed PyPI stdio launcher")
+
+
 def validate_plugin(entry: dict, plugin_root: Path, root: Path) -> dict:
     manifest_path = plugin_root / ".codex-plugin" / "plugin.json"
     manifest = load_json(manifest_path, root)
@@ -155,7 +176,11 @@ def validate_plugin(entry: dict, plugin_root: Path, root: Path) -> dict:
         manifest.get("author", {}).get("name") == "LAWOSS",
         "plugin author must be LAWOSS",
     )
-    if 'mcpServers' in manifest:
+    if entry['name'] == 'kataster-sk':
+        records = load_json(root / 'releases.json', root)['releases']
+        record = next((r for r in records if r['name'] == 'kataster-sk'), {})
+        validate_kataster_launcher(record, plugin_root, manifest, root)
+    elif 'mcpServers' in manifest:
         specs = load_json(root / 'runtime-packages.json', root)
         name = entry['name']
         require(name in specs, 'unreviewed runtime specification')
@@ -229,6 +254,7 @@ def validate_lawoss_metadata(root: Path, names: list[str]) -> dict:
     require(isinstance(plugins, dict) and set(plugins) == set(names), "lawoss-catalog.json must describe exactly the catalog plugins")
     for name, plugin in plugins.items():
         require(kinds.get(plugin.get("category")) in {"jurisdiction", "general"}, f"plugin {name} needs a jurisdiction or general category")
+        require(isinstance(plugin.get("featured", False), bool), f"plugin {name} featured must be a boolean")
         codes = plugin.get("jurisdictions")
         require(isinstance(codes, list) and set(codes) <= JURISDICTIONS, f"plugin {name} has unknown jurisdictions")
         require(localized(plugin.get("title")) and localized(plugin.get("summary")), f"plugin {name} needs sk, cs, en and de title and summary")
@@ -287,8 +313,7 @@ def validate_catalogs(root: Path) -> int:
     ledger = load_json(root / "releases.json", root)
     records = ledger.get("releases", [])
     require(isinstance(records, list), "releases must be an array")
-    # The self-hosting skill is a regular release record of lawoss-selfhost; the rest carry runtimes.
-    runtimes = [r for r in records if r.get("distribution") != "selfhost-skill"]
+    runtimes = [r for r in records if r.get("distribution") != "selfhost-skill" and r.get("name") != "kataster-sk"]
     require(len(runtimes) == 15, "15 reviewed organization records required")
     by_name = {r["name"]: r for r in records}
     require(len(by_name) == len(records), "duplicate release names")
@@ -404,11 +429,11 @@ def validate_public_tree(root: Path) -> None:
                 f"private network address found in {relative}",
             )
 
-        # Bundled runtimes (2026-11-14) carry third-party libraries whose comments and test strings name
+        # Bundled runtimes (2026-11-14; slovlex 1.1.6 renewed 2026-12-03, judikaty 1.3.1 renewed 2026-12-05) carry third-party libraries whose comments and test strings name
         # documentation hosts and use property names that end like a private TLD. The exemption applies
         # only to these exact reviewed bytes; any edit or rebuild is scanned again. Private-network
         # addresses and secret signatures are still scanned in every file.
-        bundled_third_party = {'plugins/orsr/runtime/THIRD_PARTY_NOTICES.md': '6946ca23ba473a09a4a9f10c4b5e3f915ab823897c2568abbd9d14297eceea2a', 'plugins/judikaty/runtime/THIRD_PARTY_NOTICES.md': 'fb6d107ded99485dd095351ade6528a8c0c267e66dc632d8c0e7bf5a5e62e97b', 'plugins/kalkulacky/runtime/THIRD_PARTY_NOTICES.md': '722b5582aa5c75a8bf8ad75b710ec7dbf466a963e41d8c2f0e05bc788f77dd84', 'plugins/ruz/runtime/THIRD_PARTY_NOTICES.md': '7e03dcfcb99a2eafc49e4194b1164ae4ae1cd79aa589066b01e672608843e459', 'plugins/rpo/runtime/THIRD_PARTY_NOTICES.md': 'fc91f1bb14589e4a0834f211e7c67c2e5cbc5907b3327e2d6bafd80b863bfa5d', 'plugins/slovlex/runtime/THIRD_PARTY_NOTICES.md': '74aca54b4711342d160df42d891863e21331bee6fa8e50bed942cb7a13f8953f', 'plugins/orsr/runtime/dist/server.js': '9b0443d0d07ddf293b0a7d2be027ed935b9212f9a91b0791b679365850846865', 'plugins/judikaty/runtime/dist/src/server/index.js': '7de93dca4c0da119c12805d688b262418d69b791093d7717bbbf47ea18c65708', 'plugins/kalkulacky/runtime/dist/src/server.js': '1f26c234761100e97f189128a687f4348546b28b3b1531c8031632db272d9de5', 'plugins/ruz/runtime/dist/server.js': '47b9b010c746366fa78ea8065ec1ce3a852cdcf57a1808ff4c556bb981a84e21', 'plugins/rpo/runtime/dist/server.js': 'a8c9439520fa8033888fda61cf7c3cd96f0846e25e59b468b5316d2f62441ecf', 'plugins/slovlex/runtime/dist/index.js': '5247e54b4c9106c4eabb9e82c654b53e68b002ffbb1481438f5ca75f6dd6da1c', 'plugins/slovlex/runtime/dist/pdf.worker.mjs': '044d2faff688e8502bdfa8e91222dc2420443f9a35f5d9a8ed06d9de6c39bb28'}
+        bundled_third_party = {'plugins/orsr/runtime/THIRD_PARTY_NOTICES.md': '6946ca23ba473a09a4a9f10c4b5e3f915ab823897c2568abbd9d14297eceea2a', 'plugins/judikaty/runtime/THIRD_PARTY_NOTICES.md': '927639f896e7928d369b1ef10d285bf4eae3e7faa9629a0783b92eb18a5d6502', 'plugins/kalkulacky/runtime/THIRD_PARTY_NOTICES.md': '722b5582aa5c75a8bf8ad75b710ec7dbf466a963e41d8c2f0e05bc788f77dd84', 'plugins/ruz/runtime/THIRD_PARTY_NOTICES.md': '7e03dcfcb99a2eafc49e4194b1164ae4ae1cd79aa589066b01e672608843e459', 'plugins/rpo/runtime/THIRD_PARTY_NOTICES.md': 'fc91f1bb14589e4a0834f211e7c67c2e5cbc5907b3327e2d6bafd80b863bfa5d', 'plugins/slovlex/runtime/THIRD_PARTY_NOTICES.md': 'd14352cf74576bb5d017c52c6f3bae4514ed6c94323b9a3fdcc1b5349a0a9feb', 'plugins/orsr/runtime/dist/server.js': '9b0443d0d07ddf293b0a7d2be027ed935b9212f9a91b0791b679365850846865', 'plugins/judikaty/runtime/dist/src/server/index.js': '46deef89160d3c3a7f228a68eac4adc0286eb399f092569241a4539852dc8804', 'plugins/kalkulacky/runtime/dist/src/server.js': '1f26c234761100e97f189128a687f4348546b28b3b1531c8031632db272d9de5', 'plugins/ruz/runtime/dist/server.js': '47b9b010c746366fa78ea8065ec1ce3a852cdcf57a1808ff4c556bb981a84e21', 'plugins/rpo/runtime/dist/server.js': 'a8c9439520fa8033888fda61cf7c3cd96f0846e25e59b468b5316d2f62441ecf', 'plugins/slovlex/runtime/dist/index.js': '2292b944083070fb9dee9ddcf59dea9e5439117d4de0331e0120882d854e91e3', 'plugins/slovlex/runtime/dist/pdf.worker.mjs': '044d2faff688e8502bdfa8e91222dc2420443f9a35f5d9a8ed06d9de6c39bb28'}
         bundled_exact = bundled_third_party.get(relative.as_posix()) == hashlib.sha256(path.read_bytes()).hexdigest()
         for match in URL.finditer('' if bundled_exact else text):
             # XML namespace identifiers are not remote image/service URLs.
@@ -417,6 +442,7 @@ def validate_public_tree(root: Path) -> None:
             hostname = (urlparse(match.group(0)).hostname or "").lower()
             require(
                 hostname in ALLOWED_PUBLIC_HOSTS or hostname in ALLOWED_LOOPBACK_HOSTS
+                or (hostname == "files.pythonhosted.org" and relative.as_posix() in {"releases.json", "plugins/kataster-sk/.mcp.json"})
                 or (len(relative.parts) > 3 and relative.parts[0] == 'plugins' and relative.parts[2] == 'runtime' and hostname in load_json(root / 'runtime-packages.json', root).get(relative.parts[1], {}).get('publicHosts', [])),
                 f"unapproved URL hostname found in {relative}",
             )

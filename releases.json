@@ -40,7 +40,7 @@
     {
       "name": "judikaty",
       "repository": "Omni-Legal-Products/mcp-judikaty-sk",
-      "commit": "93ee32a1b3dd608ff5a8796ccf9b7f5dd658c7ed",
+      "commit": "1247bf2fc42468918df80af60a52d03182259f51",
       "branch": "codex/lawoss-release-2026-09-05",
       "distribution": "local-mcp-skill-cli"
     },
@@ -96,7 +96,7 @@
     {
       "name": "slovlex",
       "repository": "Omni-Legal-Products/mcp-slovlex",
-      "commit": "bcc73f5dcc6d323600ecba72ddc61d18a77046eb",
+      "commit": "4b71941a6be74a81dabc57f169b8df5d63903601",
       "branch": "codex/lawoss-release-2026-09-05",
       "distribution": "local-mcp-skill-cli"
     },
@@ -119,6 +119,15 @@
         "hub": "ghcr.io/omni-legal-products/lawoss-hub@sha256:9aa863847415cf4a3fb48b6b133d249c0cce2a96b64679f2632c4536a28ebab2"
       },
       "reviewDate": "2026-11-20"
+    },
+    {
+      "name": "kataster-sk",
+      "distribution": "pypi-stdio",
+      "repository": "braklo/kataster-mcp",
+      "commit": "507f2b57f3d28bd2b66b068fedac7567a3d2e4d3",
+      "version": "0.3.1",
+      "wheel": "https://files.pythonhosted.org/packages/67/1d/cbbfba46a361fec26cee48c822c4ee0c4b50e2f17dbb3f97c67b40dd06ad/kataster_mcp-0.3.1-py3-none-any.whl",
+      "sha256": "dc4d61f3a73504ae273861c3f0830ddc607c6a3d5329bb7ddbf057c2b93fc0ad"
     }
   ],
   "inRepoSkills": [
@@ -177,6 +186,13 @@
       "path": "plugins/lawoss-remote-skills",
       "distribution": "skill-only",
       "reviewDate": "2026-11-19"
+    },
+    {
+      "name": "oz-2027-prechod",
+      "repository": "Omni-Legal-Products/lawoss-marketplace",
+      "path": "plugins/oz-2027-prechod",
+      "distribution": "skill-only",
+      "reviewDate": "2026-12-09"
     }
   ]
 }

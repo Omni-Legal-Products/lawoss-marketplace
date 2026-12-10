@@ -9,8 +9,8 @@ description: Vzdialená verzia pre self-hosted server LAWOSS. Použi pri otázka
 
 ## Načo to je
 
-Server prehľadáva rozhodnutia Ministerstva spravodlivosti, Najvyššieho súdu a Ústavného
-súdu naživo v ich databázach. Ak má inštalácia lokálny index (hostované nasadenie), pridáva
+Server prehľadáva rozhodnutia Ministerstva spravodlivosti, Najvyššieho súdu, Najvyššieho
+správneho súdu a Ústavného súdu naživo v ich databázach. Ak má inštalácia lokálny index (hostované nasadenie), pridáva
 fulltext a citačné vzťahy medzi rozhodnutiami; desktopová inštalácia ho bežne nemá.
 Je iba na čítanie a nie je právne stanovisko — nájdené rozhodnutie si vždy over, kým
 z neho v podaní vychádzaš.
@@ -45,10 +45,21 @@ z neho v podaní vychádzaš.
 3. **Na procesný osud:** `get_decision_treatment`, prípadne celá reťaz cez `get_case_chain`.
    Výsledok s príznakom `textEstimate` alebo s textom „odhad z textu výroku“ si over
    v samotnom rozhodnutí (`get_decision_markdown_by_reference`), kým naň v podaní spoliehaš.
-4. **Na dlhý text:** `get_decision_markdown_by_reference` po oknách; celé znenie
+4. **Na Najvyšší správny súd SR (správne súdnictvo, kasačné sťažnosti, dane, azyl,
+   sociálne veci):** `search_decisions` s `provider: "nssud"` alebo s `courtName:
+   "Najvyšší správny súd SR"`. Bez toho režim `auto` NSS SR nepýta. Rozhodnutie podľa
+   ECLI `ECLI:SK:NSSSR:…` nájde aj `get_decision_by_reference` v režime `auto`.
+5. **Na dlhý text:** `get_decision_markdown_by_reference` po oknách; celé znenie
    naraz zbytočne míňa kontext.
 
 ## Pasce
+
+- **NSS SR beží len naživo z portálu nssud.sk.** Nie je v lokálnom indexe, preto
+  `search_decision_text`, `find_decisions_by_law`, `get_decision_treatment` ani
+  `get_case_chain` ho zatiaľ nepokrývajú. Fulltextový dotaz musí mať aspoň 4 znaky
+  a nesmie obsahovať dvojbodku. Odkaz na PDF platí 12 hodín, preto ho neukladaj; trvalý
+  odkaz je `sourceUrl`. Filter spisovej značky nájde rozhodnutie NSS SR aj podľa značky
+  súdu prvého stupňa (vidno ju v `relatedCase`).
 
 - **ÚS metadáta nie sú výrok dokumentu.** `merit` pri ÚS je výsledok prerokovania celého
   spisu a vypĺňa sa len pri rozhodnutí, ktoré spis končí (nález, odmietnutie, zastavenie).

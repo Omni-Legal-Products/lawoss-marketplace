@@ -1,0 +1,25 @@
+{
+  "name": "oz-2027-prechod",
+  "version": "0.2.0",
+  "description": "Porovná slovenskú úpravu pred a po prechode na nový OZ alebo určí použiteľné právo na prípad. V LAWOSS používa zapnutý Slov-Lex z Marketplace.",
+  "author": {
+    "name": "LAWOSS"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "OZ 2027 · porovnanie a použiteľné právo",
+    "shortDescription": "Porovnanie OZ a použiteľné právo · vyžaduje Slov-Lex",
+    "longDescription": "Porovná slovenskú úpravu pred a po prechode na nový OZ alebo určí použiteľné právo na prípad. V LAWOSS používa zapnutý Slov-Lex z Marketplace.",
+    "developerName": "LAWOSS",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Research"
+    ],
+    "defaultPrompt": [
+      "Porovnaj odstúpenie pri nesplnení podľa doterajšej úpravy a nového OZ. Uveď časové znenia, rozdiely a praktické dôsledky.",
+      "Zmluva z júna 2027 bola porušená v auguste 2027. Ktorá úprava odstúpenia sa použije? Zobraz podmienky, znenia a pramene v OpenUI."
+    ]
+  }
+}

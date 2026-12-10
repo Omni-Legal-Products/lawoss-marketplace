@@ -291,6 +291,30 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Productivity"
+    },
+    {
+      "name": "kataster-sk",
+      "source": {
+        "source": "local",
+        "path": "./plugins/kataster-sk"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "oz-2027-prechod",
+      "source": {
+        "source": "local",
+        "path": "./plugins/oz-2027-prechod"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
     }
   ]
 }
