@@ -1,0 +1,10 @@
+{
+  "name": "isir-cz",
+  "version": "0.1.0",
+  "description": "Insolvenční rejstřík ČR (ISIR): skill pro vyhledání a čtení insolvenčních řízení a dokumentů z veřejného ISIR, bez MCP a bez klíčů.",
+  "author": {
+    "name": "LAWOSS"
+  },
+  "license": "MIT",
+  "skills": "./skills/"
+}

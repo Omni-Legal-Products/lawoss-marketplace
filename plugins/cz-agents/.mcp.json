@@ -33,17 +33,6 @@
       "cwd": ".",
       "startup_timeout_sec": 300
     },
-    "cz_isir": {
-      "command": "node",
-      "args": [
-        "scripts/run.mjs",
-        "--server",
-        "isir",
-        "mcp"
-      ],
-      "cwd": ".",
-      "startup_timeout_sec": 300
-    },
     "cz_adis": {
       "command": "node",
       "args": [
