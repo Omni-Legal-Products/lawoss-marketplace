@@ -50,6 +50,32 @@ z neho v podaní vychádzaš.
 5. **Na dlhý text:** `get_decision_markdown_by_reference` po oknách — opakované volanie
    `export_decision_markdown` na celé znenie stojí toľko, čo celý dokument.
 
+## Šetri tokeny
+
+Každá odpoveď nástroja zostáva v kontexte a model ju posiela znova pri každom ďalšom kroku.
+Rešerš s desiatkami volaní a celými textmi preto rýchlo minie limit predplatného.
+
+- **Začni úzko.** `find_decisions_by_law` s číslom predpisu a paragrafom, alebo
+  `search_decisions` s 2 až 4 odbornými slovami, `view: "compact"` a `limit` najviac 10.
+  Databáza ministerstva hľadá slová spolu (AND), frázu daj do úvodzoviek
+  (`"výpoveď z nájmu bytu"`). Pridaj súd alebo `dateFrom`, ak výsledky siahajú do 90. rokov.
+- **Judikatúra NS SR k téme:** `search_decisions` s `provider: "justice"` a
+  `courtType: "Najvyšší súd SR"`. Vlastný textový index portálu NS SR (`provider: "nsud"`
+  s `query`) pokrýva len časť rozhodnutí; slabý výsledok tam neznamená, že judikatúra nie je.
+- **Nečítaj celé texty naslepo.** Z výsledkov vyber 2 až 3 najrelevantnejšie rozhodnutia
+  (najvyššie súdy, `availability: "text_available"`) a čítaj ich cez
+  `get_decision_markdown_by_reference` s `maxChars` 6000 až 12000. Ďalšie okno pýtaj, len
+  ak odôvodnenie ešte neprišlo.
+- **`get_decision_full_text`, `export_decision_markdown` a `view: "full"` nepoužívaj na
+  čítanie.** Vracajú najviac 40 000 znakov naraz (asi 13 000 tokenov); nálezy ÚS majú aj
+  150 000 znakov. Celý text na archiváciu ulož cez `saveToDefaultPath` (súbor vznikne tam,
+  kde beží server), nie do konverzácie.
+- **Nepýtaj to isté dvakrát.** Rozhodnutie, ktoré už máš v kontexte, znova nesťahuj. Ak dva
+  dotazy po sebe nevrátia nič nové, zastav sa, zhrň, čo máš, a navrhni používateľovi ďalší
+  krok namiesto ďalších pokusov.
+- **Metadata-only výsledky nečítaj.** Pri `availability: "metadata_only"` text nie je,
+  ďalšie volania naň len míňajú tokeny.
+
 ## Pasce
 
 - **NSS SR beží len naživo z portálu nssud.sk.** Nie je v lokálnom indexe, preto

@@ -63,6 +63,10 @@ Podrobnosti: [prvé lokálne nasadenie](docs/local-runtime.md) ·
 > **`judikaty` 1.3.1** pridáva vyhľadávanie NSS SR podľa ustanovenia: `find_decisions_by_law`
 > s `provider="nssud"` (napr. zákon `162/2015`, paragraf `§ 440 ods. 1`) vráti rozhodnutia,
 > ktoré portál NSS SR vo svojom indexe ustanovení priraďuje k danému ustanoveniu, najnovšie prvé.
+>
+> **`judikaty` 1.3.2** šetrí tokeny pri rešerši: celý text rozhodnutia vráti naraz najviac
+> 40 000 znakov, databáza ministerstva hľadá slová dotazu spolu (AND) a skill radí čítať
+> rozhodnutia po častiach. Aktualizujte, ak vám rešerš judikatúry míňa limit modelu.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lawoss-marketplace-judikaty-dark.png">

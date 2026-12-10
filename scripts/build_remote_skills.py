@@ -122,6 +122,12 @@ REPLACEMENTS = {
         ("vrátia `availability.status: \"not_available_on_this_installation\"`, `manage_watchlist list`\n"
          "  `treatmentAvailability.status` a pri položke `treatmentStatus` s tou istou hodnotou —",
          "vrátia `availability.status: \"not_available_on_this_installation\"` —"),
+        ("- **`get_decision_full_text`, `export_decision_markdown` a `view: \"full\"` nepoužívaj na\n"
+         "  čítanie.** Vracajú najviac 40 000 znakov naraz (asi 13 000 tokenov); nálezy ÚS majú aj\n"
+         "  150 000 znakov. Celý text na archiváciu ulož cez `saveToDefaultPath` (súbor vznikne tam,\n"
+         "  kde beží server), nie do konverzácie.",
+         "- **`get_decision_full_text` a `view: \"full\"` nepoužívaj na čítanie.** Vracajú najviac\n"
+         "  40 000 znakov naraz (asi 13 000 tokenov); nálezy ÚS majú aj 150 000 znakov."),
     ],
     "ov-obchodny-vestnik": [
         ("Lokálne MCP beží cez `stdio`; remote režim musí byť fail-closed OAuth alebo bearer, prípadne "
