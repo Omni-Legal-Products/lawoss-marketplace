@@ -60929,7 +60929,24 @@ var init_schemas4 = __esm({
 });
 
 // dist/src/providers/justice/client.js
-var JUSTICE_BASE_URL, JusticeClient;
+function justicePortalPage(index) {
+  return Math.max(0, Math.floor(index)) + 1;
+}
+function planJusticePage(offset, limit) {
+  if (offset % limit === 0) {
+    return { index: offset / limit, size: limit, skip: 0, pages: 1 };
+  }
+  const last = offset + limit - 1;
+  for (let size = limit + 1; size <= JUSTICE_MAX_PAGE_SIZE; size += 1) {
+    const index2 = Math.floor(offset / size);
+    if (Math.floor(last / size) === index2) {
+      return { index: index2, size, skip: offset - index2 * size, pages: 1 };
+    }
+  }
+  const index = Math.floor(offset / limit);
+  return { index, size: limit, skip: offset - index * limit, pages: 2 };
+}
+var JUSTICE_BASE_URL, JUSTICE_MAX_PAGE_SIZE, JusticeClient;
 var init_client = __esm({
   "dist/src/providers/justice/client.js"() {
     "use strict";
@@ -60941,8 +60958,9 @@ var init_client = __esm({
     init_form_decision_ingest();
     init_schemas4();
     JUSTICE_BASE_URL = "https://obcan.justice.sk/pilot/api/ress-isu-service/v1";
+    JUSTICE_MAX_PAGE_SIZE = 1e3;
     JusticeClient = class {
-      async searchDecisions(input2) {
+      async searchDecisions(input2, options) {
         const url2 = new URL(`${JUSTICE_BASE_URL}/rozhodnutie`);
         if (input2.query)
           url2.searchParams.set("query", input2.query);
@@ -60976,15 +60994,29 @@ var init_client = __esm({
         }
         if (input2.courtId)
           url2.searchParams.set("guidSud", input2.courtId);
-        if (input2.offset)
-          url2.searchParams.set("page", String(Math.floor(input2.offset / input2.limit)));
-        else
-          url2.searchParams.set("page", "0");
-        url2.searchParams.set("size", String(input2.limit));
-        const fetchedAt = (/* @__PURE__ */ new Date()).toISOString();
-        const response = await fetchJson(url2);
-        recordJusticeListFormSources(response, fetchedAt);
-        return JusticeDecisionListResponseSchema.parse(response);
+        const plan = planJusticePage(input2.offset ?? 0, input2.limit);
+        const fetchPage = async (index) => {
+          const pageUrl = new URL(url2);
+          pageUrl.searchParams.set("page", String(justicePortalPage(index)));
+          pageUrl.searchParams.set("size", String(plan.size));
+          if (options?.sort) {
+            pageUrl.searchParams.set("sortProperty", options.sort.property);
+            pageUrl.searchParams.set("sortDirection", options.sort.direction);
+          }
+          const fetchedAt = (/* @__PURE__ */ new Date()).toISOString();
+          const response = await fetchJson(pageUrl);
+          recordJusticeListFormSources(response, fetchedAt);
+          return JusticeDecisionListResponseSchema.parse(response);
+        };
+        const first = await fetchPage(plan.index);
+        if (plan.skip === 0 && plan.pages === 1) {
+          return first;
+        }
+        const rest = plan.pages === 2 ? (await fetchPage(plan.index + 1)).rozhodnutieList : [];
+        return {
+          ...first,
+          rozhodnutieList: [...first.rozhodnutieList, ...rest].slice(plan.skip, plan.skip + input2.limit)
+        };
       }
       async getDecisionDetail(input2) {
         return getDecisionCache("justice", "detail").getOrLoad(input2.id, async () => {
@@ -61675,9 +61707,10 @@ var init_provider = __esm({
           coverageNotes.push(`justice: courtName "${normalized.input.courtName}" was resolved to court "${resolution.matchedName}" (guidSud="${resolution.guid}") and applied as the court filter.`);
         }
         const allTermsQuery = toJusticeAllTermsQuery(searchInput.query);
-        let response = await this.#client.searchDecisions(allTermsQuery ? { ...searchInput, query: allTermsQuery } : searchInput);
+        const listOptions = searchInput.query ? { sort: { property: "score", direction: "DESC" } } : void 0;
+        let response = await this.#client.searchDecisions(allTermsQuery ? { ...searchInput, query: allTermsQuery } : searchInput, listOptions);
         if (allTermsQuery && response.numFound === 0) {
-          response = await this.#client.searchDecisions(searchInput);
+          response = await this.#client.searchDecisions(searchInput, listOptions);
           coverageNotes.push(JUSTICE_ALL_TERMS_FALLBACK_NOTE);
         } else if (allTermsQuery) {
           coverageNotes.push(JUSTICE_ALL_TERMS_NOTE);
@@ -65979,69 +66012,6 @@ var init_whole_decision_tool_payload = __esm({
   }
 });
 
-// dist/src/tools/export-decision-markdown.js
-function registerExportDecisionMarkdownTool(server, registry2) {
-  server.registerTool("export_decision_markdown", {
-    title: "Export Decision Markdown",
-    description: "Export stitched full-decision markdown for a known provider-local decision ID. Prefer get_decision_markdown for in-model reading of long decisions; use this for stitched export or savePath output. Inline output stops at 40 000 characters unless maxCharsTotal is set; a saved export defaults to 500 000 and is not repeated inline when longer.",
-    inputSchema: ExportDecisionMarkdownInputSchema
-  }, async (input2) => runExportDecisionMarkdown(input2, registry2));
-  server.registerTool("get_decision_full_text", {
-    title: "Get Decision Full Text",
-    description: "Compatibility alias for export_decision_markdown. Whole-decision outputs can exceed client token budgets; prefer get_decision_markdown for reading, and treat savePath as MCP-server filesystem output. Inline output stops at 40 000 characters unless maxCharsTotal is set.",
-    inputSchema: ExportDecisionMarkdownInputSchema
-  }, async (input2) => runExportDecisionMarkdown(input2, registry2));
-}
-async function runExportDecisionMarkdown(input2, registry2) {
-  const parsed = ExportDecisionMarkdownInputSchema.parse(input2);
-  const provider = assertProviderAvailable(registry2, parsed.provider);
-  if (!provider.getDecisionText) {
-    throw new UnsupportedProviderError(provider.id);
-  }
-  const detail = await provider.getDecisionDetail({
-    provider: parsed.provider,
-    id: parsed.id,
-    view: "standard",
-    include: ["document", "citedRegulations"]
-  });
-  const resolvedSavePath = parsed.savePath ?? (parsed.saveToDefaultPath ? buildDefaultMarkdownExportPath(detail) : null);
-  const exported = await exportWholeDecisionMarkdown({
-    detail,
-    windowChars: parsed.windowChars,
-    maxCharsTotal: resolveWholeDecisionMaxChars({
-      maxCharsTotal: parsed.maxCharsTotal,
-      saving: resolvedSavePath !== null
-    }),
-    ...resolvedSavePath ? { savePath: resolvedSavePath } : {},
-    getTextWindow: ({ offsetChars, maxChars }) => provider.getDecisionText({
-      provider: parsed.provider,
-      id: parsed.id,
-      offsetChars,
-      maxChars
-    })
-  });
-  const fullTextGuidance = buildFullTextGuidance({
-    provider: parsed.provider,
-    providerId: parsed.id,
-    sourceAvailability: detail.sourceAvailability
-  });
-  return asToolResult(buildWholeDecisionToolPayload({
-    exported,
-    fullTextGuidance
-  }));
-}
-var init_export_decision_markdown = __esm({
-  "dist/src/tools/export-decision-markdown.js"() {
-    "use strict";
-    init_decision_followups();
-    init_provider_contracts();
-    init_errors4();
-    init_markdown_export();
-    init_response();
-    init_whole_decision_tool_payload();
-  }
-});
-
 // dist/src/domain/decision-text-cache.js
 function hasMangledRegisterText(text) {
   return MANGLED_REGISTER_SIGNATURE.test(text);
@@ -66112,6 +66082,72 @@ var init_decision_text_cache = __esm({
     CACHEABLE_PROVIDERS = /* @__PURE__ */ new Set(["justice", "ustavny"]);
     MANGLED_REGISTER_SIGNATURE = new RegExp("\\b\\d+\\p{Ll}{2,}\\/\\d{1,5}\\/\\d{2,4}\\b", "u");
     FULL_FETCH_CHARS = 2e6;
+  }
+});
+
+// dist/src/tools/export-decision-markdown.js
+function registerExportDecisionMarkdownTool(server, registry2) {
+  server.registerTool("export_decision_markdown", {
+    title: "Export Decision Markdown",
+    description: "Export stitched full-decision markdown for a known provider-local decision ID. Prefer get_decision_markdown for in-model reading of long decisions; use this for stitched export or savePath output. Inline output stops at 40 000 characters unless maxCharsTotal is set; a saved export defaults to 500 000 and is not repeated inline when longer.",
+    inputSchema: ExportDecisionMarkdownInputSchema
+  }, async (input2) => runExportDecisionMarkdown(input2, registry2));
+  server.registerTool("get_decision_full_text", {
+    title: "Get Decision Full Text",
+    description: "Compatibility alias for export_decision_markdown. Whole-decision outputs can exceed client token budgets; prefer get_decision_markdown for reading, and treat savePath as MCP-server filesystem output. Inline output stops at 40 000 characters unless maxCharsTotal is set.",
+    inputSchema: ExportDecisionMarkdownInputSchema
+  }, async (input2) => runExportDecisionMarkdown(input2, registry2));
+}
+async function runExportDecisionMarkdown(input2, registry2) {
+  const parsed = ExportDecisionMarkdownInputSchema.parse(input2);
+  const provider = assertProviderAvailable(registry2, parsed.provider);
+  if (!provider.getDecisionText) {
+    throw new UnsupportedProviderError(provider.id);
+  }
+  const detail = await provider.getDecisionDetail({
+    provider: parsed.provider,
+    id: parsed.id,
+    view: "standard",
+    include: ["document", "citedRegulations"]
+  });
+  const resolvedSavePath = parsed.savePath ?? (parsed.saveToDefaultPath ? buildDefaultMarkdownExportPath(detail) : null);
+  const exported = await exportWholeDecisionMarkdown({
+    detail,
+    windowChars: parsed.windowChars,
+    maxCharsTotal: resolveWholeDecisionMaxChars({
+      maxCharsTotal: parsed.maxCharsTotal,
+      saving: resolvedSavePath !== null
+    }),
+    ...resolvedSavePath ? { savePath: resolvedSavePath } : {},
+    // Through the read-through cache: one PDF download per decision, not per window.
+    getTextWindow: ({ offsetChars, maxChars }) => readDecisionTextWindow({
+      provider: parsed.provider,
+      id: parsed.id,
+      offsetChars,
+      maxChars,
+      fetchWindow: (args) => provider.getDecisionText(args)
+    })
+  });
+  const fullTextGuidance = buildFullTextGuidance({
+    provider: parsed.provider,
+    providerId: parsed.id,
+    sourceAvailability: detail.sourceAvailability
+  });
+  return asToolResult(buildWholeDecisionToolPayload({
+    exported,
+    fullTextGuidance
+  }));
+}
+var init_export_decision_markdown = __esm({
+  "dist/src/tools/export-decision-markdown.js"() {
+    "use strict";
+    init_decision_followups();
+    init_provider_contracts();
+    init_errors4();
+    init_markdown_export();
+    init_response();
+    init_whole_decision_tool_payload();
+    init_decision_text_cache();
   }
 });
 
@@ -66374,11 +66410,13 @@ async function runExportDecisionMarkdownByReference(input2, registry2) {
       saving: resolvedSavePath !== null
     }),
     ...resolvedSavePath ? { savePath: resolvedSavePath } : {},
-    getTextWindow: ({ offsetChars, maxChars }) => provider.getDecisionText({
+    // Through the read-through cache: one PDF download per decision, not per window.
+    getTextWindow: ({ offsetChars, maxChars }) => readDecisionTextWindow({
       provider: identity.provider,
       id: identity.providerId,
       offsetChars,
-      maxChars
+      maxChars,
+      fetchWindow: (args) => provider.getDecisionText(args)
     })
   });
   const fullTextGuidance = buildFullTextGuidance({
@@ -66406,6 +66444,7 @@ var init_export_decision_markdown_by_reference = __esm({
     init_response();
     init_get_decision_by_reference();
     init_whole_decision_tool_payload();
+    init_decision_text_cache();
   }
 });
 
@@ -67023,11 +67062,13 @@ function registerGetDecisionMarkdownByReferenceTool(server, registry2) {
         view: "standard",
         include: ["document", "citedRegulations"]
       }),
-      provider.getDecisionText({
+      // Through the read-through cache: one PDF download per decision, not per window.
+      readDecisionTextWindow({
         provider: identity.provider,
         id: identity.providerId,
+        offsetChars: parsed.offsetChars,
         maxChars: parsed.maxChars,
-        offsetChars: parsed.offsetChars
+        fetchWindow: (args) => provider.getDecisionText(args)
       })
     ]);
     return asToolResult({
@@ -67050,6 +67091,7 @@ var init_get_decision_markdown_by_reference = __esm({
     init_markdown();
     init_response();
     init_get_decision_by_reference();
+    init_decision_text_cache();
   }
 });
 
@@ -67072,7 +67114,14 @@ function registerGetDecisionMarkdownTool(server, registry2) {
         view: "standard",
         include: ["document", "citedRegulations"]
       }),
-      provider.getDecisionText(parsed)
+      // Through the read-through cache: one PDF download per decision, not per window.
+      readDecisionTextWindow({
+        provider: parsed.provider,
+        id: parsed.id,
+        offsetChars: parsed.offsetChars,
+        maxChars: parsed.maxChars,
+        fetchWindow: (args) => provider.getDecisionText(args)
+      })
     ]);
     return asToolResult(buildDecisionMarkdownWindow({
       detail,
@@ -67088,6 +67137,7 @@ var init_get_decision_markdown = __esm({
     init_errors4();
     init_markdown();
     init_response();
+    init_decision_text_cache();
   }
 });
 
@@ -68027,8 +68077,21 @@ var init_hydration_date_guard = __esm({
 });
 
 // dist/src/tools/search-decisions/rerank.js
-function rerankSearchResultsForReadability(result) {
-  const rerankedItems = [...result.items].sort(compareDecisionReadability);
+function rerankSearchResultsForReadability(result, options = {}) {
+  const freeText = options.freeTextQuery === true;
+  const blockOf = /* @__PURE__ */ new Map();
+  const keys = result.items.map((item, position) => {
+    if (freeText && !blockOf.has(item.provider)) {
+      blockOf.set(item.provider, blockOf.size);
+    }
+    return {
+      item,
+      readability: decisionReadabilityScore(item),
+      block: freeText ? blockOf.get(item.provider) : 0,
+      position
+    };
+  });
+  const rerankedItems = keys.sort(compareRankKeys(freeText)).map((key) => key.item);
   const originalOrder = result.items.map((item) => `${item.provider}:${item.providerId}`).join("|");
   const rerankedOrder = rerankedItems.map((item) => `${item.provider}:${item.providerId}`).join("|");
   if (originalOrder === rerankedOrder) {
@@ -68043,19 +68106,31 @@ function rerankSearchResultsForReadability(result) {
     ]
   };
 }
-function compareDecisionReadability(a, b) {
-  const scoreDiff = decisionReadabilityScore(b) - decisionReadabilityScore(a);
-  if (scoreDiff !== 0) {
-    return scoreDiff;
-  }
+function compareRankKeys(freeText) {
+  return (a, b) => {
+    if (a.readability !== b.readability) {
+      return b.readability - a.readability;
+    }
+    if (a.block !== b.block) {
+      return a.block - b.block;
+    }
+    if (freeText && RELEVANCE_ORDERED_PROVIDERS.has(a.item.provider)) {
+      return a.position - b.position;
+    }
+    return compareNewestFirst(a.item, b.item);
+  };
+}
+function compareNewestFirst(a, b) {
   const dateA = a.dateIssued ?? "";
   const dateB = b.dateIssued ?? "";
   return dateB.localeCompare(dateA);
 }
+var RELEVANCE_ORDERED_PROVIDERS;
 var init_rerank = __esm({
   "dist/src/tools/search-decisions/rerank.js"() {
     "use strict";
     init_readability();
+    RELEVANCE_ORDERED_PROVIDERS = /* @__PURE__ */ new Set(["justice"]);
   }
 });
 
@@ -68497,7 +68572,7 @@ function annotateSearchOutput(result, input2) {
 }
 async function buildSearchToolOutput(result, input2, registry2) {
   if (input2.view === "compact") {
-    const ranked2 = rerankSearchResultsForReadability(result);
+    const ranked2 = rerankSearchResultsForReadability(result, { freeTextQuery: Boolean(input2.query) });
     const base2 = annotateSearchOutput(ranked2, input2);
     const { items: items2, duplicatesSuppressed: duplicatesSuppressed2 } = await resolveIdentitiesAndTreatment(base2.items);
     return {
@@ -68508,7 +68583,9 @@ async function buildSearchToolOutput(result, input2, registry2) {
   }
   const hydrated = await hydrateSearchResultItems(result, registry2);
   const dateGuarded = reconcilePostHydrationDates(result, hydrated, input2);
-  const ranked = rerankSearchResultsForReadability(dateGuarded);
+  const ranked = rerankSearchResultsForReadability(dateGuarded, {
+    freeTextQuery: Boolean(input2.query)
+  });
   const base = annotateSearchOutput(ranked, input2);
   const enrichment = await buildSearchEnrichment(ranked, registry2, input2);
   const { items, duplicatesSuppressed } = await resolveIdentitiesAndTreatment(base.items);
@@ -68653,7 +68730,7 @@ async function runLiveFallback(parsed, registry2) {
     providerBreakdown: output2.providerBreakdown,
     ...Array.isArray(output2.coverageNotes) && output2.coverageNotes.length > 0 ? { coverageNotes: output2.coverageNotes } : {},
     hits,
-    readFullText: "export_decision_markdown({provider, id: providerId}) vr\xE1ti KOMPLETN\xC9 rozhodnutie. Z metad\xE1t z\xE1sahu nikdy necituj."
+    readFullText: "Cel\xE9 rozhodnutie \u010D\xEDtaj cez get_decision_markdown({provider, id: providerId}) po okn\xE1ch s offsetChars = nextOffset, k\xFDm windowComplete nie je true; cituj a\u017E po do\u010D\xEDtan\xED. Z metad\xE1t z\xE1sahu nikdy necituj."
   });
 }
 async function runSearchDecisionText(input2, registry2) {
@@ -68804,7 +68881,7 @@ var init_search_decision_text = __esm({
       snippetCharsAround: looseNumber(number2().int().min(4).max(32)).default(12).describe("How many tokens of context to include on each side of the match in the snippet."),
       providers: array(_enum2(PROVIDERS)).optional().describe("Optional filter to restrict the search to a subset of local corpora (nsud, ustavny, justice).")
     };
-    READ_FULL_TEXT = "export_decision_markdown({provider, id}) vr\xE1ti KOMPLETN\xC9 rozhodnutie (provider a id s\xFA v ka\u017Edom z\xE1sahu). Snippet ni\u017E\u0161ie je len uk\xE1\u017Eka zhody \u2014 nikdy z neho necituj.";
+    READ_FULL_TEXT = "Cel\xE9 rozhodnutie \u010D\xEDtaj cez get_decision_markdown({provider, id}) po okn\xE1ch s offsetChars = nextOffset, k\xFDm windowComplete nie je true; cituj a\u017E po do\u010D\xEDtan\xED, vlastn\xE9 pos\xFAdenie s\xFAdu b\xFDva a\u017E za rekapitul\xE1ciou. Snippet je len uk\xE1\u017Eka zhody \u2014 nikdy z neho necituj.";
     LIVE_FALLBACK_NOTE = "Lok\xE1lny fulltextov\xFD index na tejto in\u0161tal\xE1cii nie je k dispoz\xEDcii (je to sn\xEDmok, ktor\xFD m\xE1 len hostovan\xE9 nasadenie). V\xFDsledky preto poch\xE1dzaj\xFA zo \u017Eiv\xFDch datab\xE1z s\xFAdov cez search_decisions: vyh\u013Ead\xE1vanie pod\u013Ea metad\xE1t a k\u013E\xFA\u010Dov\xFDch slov, ktor\xE9 pon\xFAkaj\xFA s\xFAdne port\xE1ly, NIE lok\xE1lny fulltext nad od\xF4vodnen\xEDm rozhodnut\xED. Datab\xE1za ministerstva (justice) h\u013Ead\xE1 v metad\xE1tach; port\xE1l NS SR vo vlastnom textovom indexe, ktor\xFD zaost\xE1va za zverej\u0148ovan\xEDm.";
     LIVE_FALLBACK_LIMITS = [
       "Rozhodnutie, ktor\xE9 h\u013Eadan\xFD v\xFDraz obsahuje len v od\xF4vodnen\xED, sa takto nemus\xED n\xE1js\u0165. Nen\xE1jdenie preto nie je d\xF4kaz, \u017Ee tak\xE9 rozhodnutie neexistuje.",
