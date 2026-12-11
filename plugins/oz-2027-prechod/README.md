@@ -40,6 +40,10 @@ Náhľad bežného prípadu vznikol neuložený a tester ho ovládaním „Ulož
 
 Opakovaná natívna skúška na commite `d924aba0cd8a0381d72acc6e37bb6958f24c029d` overila v jedinom syntetickom prípade s vyžiadaným OpenUI dve párové karty, rozlíšenie účinného doterajšieho znenia od budúceho nového znenia a zhodné označenie verzií v textovej náhrade. Skúška použila ten istý build, model a testovacie pripojenie.
 
+## Verzia 0.2.3
+
+Izolovaný test 11. 12. 2026: Luna 5.6 v režime B (krátka otázka na použiteľné právo pri konkrétnej zmluve) dala správny záver, ale report nevytvorila ani s 0.2.2. Skill preto na začiatku časti Výstup a v opise výslovne určuje, že každá odpoveď v LAWOSS končí reportom cez `view_catalog` a `view_create`, aj pri krátkej otázke v režime B. Komponent a schéma sa nemenia.
+
 ## Verzia 0.2.2
 
 Izolovaný test 11. 12. 2026 s modelom Luna 5.6: na zadanie s konkrétnou zmluvou model vložil do jedného reportu dva objekty (režim A aj B) a komponent, ktorý zobrazuje práve jeden report, ukázal iba všeobecnú chybu. Skill preto vyžaduje práve jeden report v `rows` a pri potrebe oboch režimov dve volania `view_create`. Dátum overenia (`verifiedAt`) sa píše v slovenskom tvare, lebo komponent ho zobrazuje doslovne. Komponent a schéma sa nemenia.
