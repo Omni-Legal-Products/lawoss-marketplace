@@ -76,7 +76,7 @@ Začni názvom režimu a hlavnými rozdielmi (A) alebo podmieneným záverom po 
 
 #### Značkový report LAWOSS
 
-Ak sú dostupné `view_catalog` a `view_create`, najprv načítaj aktuálny katalóg. Ak obsahuje **LegalComparisonReport**, použi presne komponent a dátovú schému `templates.legalComparison`. Tento komponent implementuje vzhľad LAWOSS: skutočné logo, ornamentáciu, hlavičku, záver, dvojice ustanovení, citácie a časovú os. Vzhľad nevytváraj zo základných kariet ani ho nenahrádzaj prefarbeným `Stack`/`Card`. Nevkladaj HTML, CSS, obrázky, nové logo ani vzdialený bundle.
+Ak sú dostupné `view_catalog` a `view_create`, najprv načítaj aktuálny katalóg. Ak obsahuje **LegalComparisonReport**, vytvor report v režime A aj B; samotný Markdown v chate ho nenahrádza. Použi presne komponent a dátovú schému `templates.legalComparison`. Tento komponent implementuje vzhľad LAWOSS: skutočné logo, ornamentáciu, hlavičku, záver, dvojice ustanovení, citácie a časovú os. Vzhľad nevytváraj zo základných kariet ani ho nenahrádzaj prefarbeným `Stack`/`Card`. Nevkladaj HTML, CSS, obrázky, nové logo ani vzdialený bundle.
 
 Odošli jedno volanie `view_create` s `input`: `version: 1`, `mode: "report"`, `catalog: "legalwork-1"`, `title` podľa témy, týmto `program`, `queries: {}`, `datasets` a úplným `fallbackMarkdown`:
 
@@ -94,7 +94,7 @@ root = Stack([LegalComparisonReport(report.rows)])
 - Každé ustanovenie v `provisions` má `{title, text, citation: {label, href?}, version, excerpt?}`. `text` obsahuje vecný obsah aj rozhodujúce podmienky, `citation.label` presnú citáciu, `version` číslo predpisu, overenú časovú verziu a podľa potreby deň, ku ktorému sa znenie vyžiadalo. `href` je presný overený HTTPS odkaz. `excerpt` je voliteľný overený doslovný citát, ktorý bude rozbaliteľný; rozhodujúce podmienky nesmú byť skryté iba tam.
 - Pri nedostupnej strane ponechaj `provisions: []` a vysvetli `missing`; nevymýšľaj citáciu ani odkaz. Rozdiel a korešpondenciu pri chýbajúcom prameni nepotvrdzuj. Čiastočnú medzeru pri viacerých ustanoveniach tiež uveď v `missing` a zohľadni v závere.
 - Voliteľné `timeline: [{date, text, source?: {label, href?}}]` patrí iba do B a iba ak sú rozhodné dátumy relevantné. Údaje z otázky označ „Údaj zo zadania“. `review: [text]` obsahuje konkrétne údaje na doplnenie alebo overenie.
-- `sources: [{label, detail, href?}]` obsahuje overené pramene, časové verzie, skutočný názov použitej integrácie a hranicu overenia jej pôvodu. Pri webovom fallbacku to výslovne priznaj. `limitations` zachytí ostatné medze výsledku.
+- `sources: [{label, detail, href?}]` obsahuje overené pramene, časové verzie, skutočný názov použitej integrácie a hranicu overenia jej pôvodu. Pri webovom fallbacku to výslovne priznaj. `limitations` je jeden textový reťazec, nie pole; viac medzí spoj do jedného odseku. Polia sú iba `timeline`, `review`, `questions`, `sources` a `provisions`. Iný typ znamená, že sa report nezobrazí.
 
 Pred `view_create` skontroluj časové štítky pri každom zdroji aj ich súlad s textovou náhradou. Dátum overenia je historický údaj tohto reportu, po otvorení sa neprepisuje. Stav uloženia zobrazuje aplikácia, nevkladaj do reportu nemenné tvrdenie, že je neuložený.
 
