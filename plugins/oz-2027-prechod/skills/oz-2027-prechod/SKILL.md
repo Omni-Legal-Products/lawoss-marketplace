@@ -85,9 +85,9 @@ report = Query("data", {name:"report"}, {rows:[],total:0})
 root = Stack([LegalComparisonReport(report.rows)])
 ```
 
-`datasets.report` má `rows: [REPORT]`, `total: 1`, `revision` označujúcu toto overenie, `asOf` (čas overenia v milisekundách od epochy) a `truncated: false`. `REPORT` musí zodpovedať schéme z katalógu:
+`datasets.report` má `rows: [REPORT]` s práve jedným reportom a `total: 1`. Ak treba režim A aj B, zavolaj `view_create` dvakrát, pre každý režim samostatne; dva reporty v jednom `rows` sa nezobrazia. Ďalej má `revision` označujúcu toto overenie, `asOf` (čas overenia v milisekundách od epochy) a `truncated: false`. `REPORT` musí zodpovedať schéme z katalógu:
 
-- `version: 1`, `mode: "A"` alebo `"B"`, `title`, `introduction` a `verifiedAt` so skutočným dátumom overenia prameňov.
+- `version: 1`, `mode: "A"` alebo `"B"`, `title`, `introduction` a `verifiedAt` so skutočným dátumom overenia prameňov v slovenskom tvare, napríklad „11. decembra 2026“, nie ISO.
 - `summary: {title, text, citation?: {label, href?}}`: v A hlavné rozdiely; v B záver s rozhodujúcimi podmienkami a právnym dôvodom. Chýbajúci údaj alebo prameň musí byť uvedený tu aj pri dotknutej otázke.
 - `questions`: samostatný objekt pre každú otázku, vždy `{title, earlier, later, difference, impact, correspondence}`. Neprepájaj nesúvisiace ustanovenia do jednej dvojice.
 - Obe strany majú `{title, status?, condition?, provisions, missing?}`. `title` je skutočný názov predpisu alebo „Doterajšia právna úprava“. V B použiteľnosť označ `applicable`, `conditional`, `comparison` alebo `unknown`; konkrétne podmienky uveď v `condition`. V A `status` a `condition` použiteľnosti vynechaj. Model určuje právny záver, komponent ho iba zobrazuje.
