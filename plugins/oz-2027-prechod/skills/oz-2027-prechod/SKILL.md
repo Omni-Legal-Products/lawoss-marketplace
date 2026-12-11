@@ -1,6 +1,6 @@
 ---
 name: oz-2027-prechod
-description: Use for Slovak-law comparisons of a specific topic under the previous and new Civil Code (40/1964 Zb. and 260/2026 Z. z.), including comparisons without a case, or to determine the law applicable to a concrete matter spanning 1 July 2027. Uses the LAWOSS Marketplace Slov-Lex integration in LAWOSS.
+description: Use for Slovak-law comparisons of a specific topic under the previous and new Civil Code (40/1964 Zb. and 260/2026 Z. z.), including comparisons without a case, or to determine the law applicable to a concrete matter spanning 1 July 2027. Uses the LAWOSS Marketplace Slov-Lex integration in LAWOSS. In LAWOSS every answer, in mode A and mode B, ends with the LegalComparisonReport created through view_catalog and view_create.
 trigger: Porovnanie starého a nového slovenského OZ aj bez skutku alebo určenie použiteľného práva pri prechode na nový OZ.
 ---
 
@@ -69,6 +69,8 @@ Korešpondenciu označ jedným z týchto stavov:
 Podobné číslo alebo znenie paragrafu samo ekvivalenciu nepreukazuje. Ak chýba text niektorej strany, uveď overenú časť a medzeru; pri tejto otázke vynechaj zistenie, ktoré vyžaduje oba texty.
 
 ## Výstup
+
+**Povinný záver v LAWOSS.** Ak sú dostupné `view_catalog` a `view_create`, každá odpoveď tohto skillu končí značkovým reportom podľa časti „Značkový report LAWOSS“, v režime A aj B, aj pri krátkej otázke na použiteľné právo a aj keď je záver jednoduchý. Najprv over pramene, potom zavolaj `view_catalog` a `view_create` a až potom napíš do chatu krátke zhrnutie. Odpoveď len textom bez reportu je v LAWOSS neúplná.
 
 Začni názvom režimu a hlavnými rozdielmi (A) alebo podmieneným záverom po otázkach (B). Pri každej otázke uveď obe overené verzie vedľa seba alebo v bezprostredne nadväzujúcich blokoch, vecný rozdiel, praktický dôsledok a stav korešpondencie. Podľa potreby pridaj rozhodné dátumy, varianty a údaje na doplnenie. Údaje z otázky označ ako údaje zo zadania. Na konci uveď pramene, dátum ich overenia a prípadné obmedzenia. Pri konkrétnom prípade musí advokát pred použitím výstupu potvrdiť rozhodujúce skutky a právny záver.
 
