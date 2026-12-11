@@ -283,7 +283,7 @@
       "name": "oz-2027-prechod",
       "source": "./plugins/oz-2027-prechod",
       "description": "Porovná slovenskú úpravu pred a po prechode na nový OZ alebo určí použiteľné právo na prípad. V LAWOSS používa zapnutý Slov-Lex z Marketplace.",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "category": "Productivity",
       "tags": [
         "lawoss-category:sk",
