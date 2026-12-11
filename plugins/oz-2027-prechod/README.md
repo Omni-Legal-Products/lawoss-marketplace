@@ -40,6 +40,10 @@ Náhľad bežného prípadu vznikol neuložený a tester ho ovládaním „Ulož
 
 Opakovaná natívna skúška na commite `d924aba0cd8a0381d72acc6e37bb6958f24c029d` overila v jedinom syntetickom prípade s vyžiadaným OpenUI dve párové karty, rozlíšenie účinného doterajšieho znenia od budúceho nového znenia a zhodné označenie verzií v textovej náhrade. Skúška použila ten istý build, model a testovacie pripojenie.
 
+## Verzia 0.2.1
+
+Izolovaný test alfy LAWOSS 0.2.1-alpha.39.g2ca0534 (11. 12. 2026) ukázal, že model poslal `limitations` ako pole a komponent zobrazil iba všeobecnú chybu; v režime A report vôbec nevytvoril. Skill preto výslovne určuje `limitations` ako jeden reťazec a vyžaduje report v oboch režimoch. Komponent a schéma sa nemenia.
+
 ## Akceptácia verzie 0.2.0
 
 Nová skúška 9. 12. 2026 overila automatický aj výslovný výber A/B, živý Slov-Lex importovaný z LAWOSS Marketplace, vypnutý a chýbajúci konektor, podmienené závery, natívne zobrazenie a uloženie s opätovným otvorením. Podrobnosti, hranice overenia a snímky sú v [zázname akceptácie](../../docs/review/oz-2027/acceptance-0.2.0.md).
