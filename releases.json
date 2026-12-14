@@ -124,10 +124,10 @@
       "name": "kataster-sk",
       "distribution": "pypi-stdio",
       "repository": "braklo/kataster-mcp",
-      "commit": "507f2b57f3d28bd2b66b068fedac7567a3d2e4d3",
-      "version": "0.3.1",
-      "wheel": "https://files.pythonhosted.org/packages/67/1d/cbbfba46a361fec26cee48c822c4ee0c4b50e2f17dbb3f97c67b40dd06ad/kataster_mcp-0.3.1-py3-none-any.whl",
-      "sha256": "dc4d61f3a73504ae273861c3f0830ddc607c6a3d5329bb7ddbf057c2b93fc0ad"
+      "commit": "cb728537847911b582bb163662ea008f58a688a6",
+      "version": "0.5.0",
+      "wheel": "https://files.pythonhosted.org/packages/f4/0d/24eb3564633a5523d2bc8b6de1520eb83aa82ff038888bb64cd9b73390d6/kataster_mcp-0.5.0-py3-none-any.whl",
+      "sha256": "48379cb38fbef6b1c33040862aee91d0d838d9db920a5ae3b8ee0bf7157e67c5"
     }
   ],
   "inRepoSkills": [

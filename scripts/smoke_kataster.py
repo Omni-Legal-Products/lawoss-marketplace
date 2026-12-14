@@ -34,6 +34,7 @@ async def smoke(plugin: Path) -> None:
     verify_wheel(record["wheel"], record["sha256"])
     with TemporaryDirectory() as directory:
         env = {
+            "HOME": directory, "USERPROFILE": directory,
             "UV_CACHE_DIR": str(Path(directory) / "cache"),
             "KATASTER_DATA_DIR": str(Path(directory) / "data"),
         }
@@ -48,6 +49,11 @@ async def smoke(plugin: Path) -> None:
             await client.initialize()
             tools = {tool.name for tool in (await client.list_tools()).tools}
             assert {"kataster_status", "kataster_ku", "kataster_lv_import", "kataster_mapa"} <= tools
+            assert {"kataster_sprava", "kataster_adresa", "kataster_profil", "kataster_oblast",
+                    "kataster_suradnice"} <= tools
+            assert len((await client.list_prompts()).prompts) >= 4
+            point = await client.call_tool("kataster_suradnice", {"a": 49.18, "b": 19.31})
+            assert not point.is_error
             status = await client.call_tool("kataster_status", {})
             assert not status.is_error
             payload = json.loads(status.content[0].text)["data"]
