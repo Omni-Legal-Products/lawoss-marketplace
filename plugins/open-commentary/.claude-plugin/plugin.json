@@ -1,0 +1,10 @@
+{
+  "name": "open-commentary",
+  "version": "0.1.0",
+  "description": "Komentáře Open Commentary: výklad předpisů po paragrafech jako sekundární pramen, bez MCP a bez klíčů.",
+  "author": {
+    "name": "LAWOSS"
+  },
+  "license": "MIT",
+  "skills": "./skills/"
+}

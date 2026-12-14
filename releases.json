@@ -153,6 +153,13 @@
       "reviewDate": "2026-10-22"
     },
     {
+      "name": "open-commentary",
+      "repository": "Omni-Legal-Products/lawoss-marketplace",
+      "path": "plugins/open-commentary",
+      "distribution": "skill-only",
+      "reviewDate": "2026-12-08"
+    },
+    {
       "name": "judikatura-cz",
       "repository": "Omni-Legal-Products/lawoss-marketplace",
       "path": "plugins/judikatura-cz",

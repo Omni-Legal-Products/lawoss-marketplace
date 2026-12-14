@@ -39,6 +39,8 @@ ALLOWED_PUBLIC_HOSTS = {"mcp.example.com", "www.crz.gov.sk", "fonts.googleapis.c
 ALLOWED_PUBLIC_HOSTS |= {"e-sbirka.gov.cz", "rozhodnuti.justice.cz", "rozhodnuti.nsoud.cz", "vyhledavac.nssoud.cz", "nalus.usoud.cz", "api-kn.cuzk.gov.cz", "registrace.cuzk.gov.cz", "isir.justice.cz", "isirws.cca.cz", "isirpublicws.cca.cz", "schemas.xmlsoap.org"}
 # Official Slov-Lex statute pages linked by the Slovak Civil Code transition skill.
 ALLOWED_PUBLIC_HOSTS.add("static.slov-lex.sk")
+# Open Commentary catalog and raw Markdown read directly by the skill-only open-commentary plugin (reviewed 2026-12-08).
+ALLOWED_PUBLIC_HOSTS |= {"open-commentary.com", "raw.githubusercontent.com", "api.github.com"}
 ALLOWED_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 PRIVATE_NETWORKS = tuple(
     ipaddress.ip_network(value)
