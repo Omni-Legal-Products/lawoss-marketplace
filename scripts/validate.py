@@ -442,6 +442,7 @@ def validate_public_tree(root: Path) -> None:
             hostname = (urlparse(match.group(0)).hostname or "").lower()
             require(
                 hostname in ALLOWED_PUBLIC_HOSTS or hostname in ALLOWED_LOOPBACK_HOSTS
+                or (hostname == "cica.vugk.sk" and relative.as_posix() == "plugins/kataster-sk/skills/kataster-sk/SKILL.md")
                 or (hostname == "files.pythonhosted.org" and relative.as_posix() in {"releases.json", "plugins/kataster-sk/.mcp.json"})
                 or (len(relative.parts) > 3 and relative.parts[0] == 'plugins' and relative.parts[2] == 'runtime' and hostname in load_json(root / 'runtime-packages.json', root).get(relative.parts[1], {}).get('publicHosts', [])),
                 f"unapproved URL hostname found in {relative}",

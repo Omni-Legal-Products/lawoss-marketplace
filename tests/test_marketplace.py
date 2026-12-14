@@ -156,6 +156,12 @@ class MarketplaceValidationTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "SHA-256"):
                 verify_wheel("https://mcp.example.org/wheel", digest)
 
+    def test_kataster_cica_browser_scope(self):
+        skill = (ROOT / "plugins/kataster-sk/skills/kataster-sk/SKILL.md").read_text(encoding="utf-8")
+        for phrase in ("cica.vugk.sk", "súpisné číslo", "poradové číslo", "súhrnnú časť C", "CAPTCHA"):
+            self.assertIn(phrase, skill)
+        self.assertIn("cez prehliadač", skill)
+
     def test_kataster_uses_only_the_reviewed_public_wheel_over_stdio(self) -> None:
         root = ROOT / "plugins/kataster-sk"
         ledger = json.loads((ROOT / "releases.json").read_text())

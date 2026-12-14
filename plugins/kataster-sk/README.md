@@ -2,6 +2,8 @@
 
 Plugin spúšťa na tomto počítači Python server `kataster-mcp` 0.5.0. Podľa adresy vyhľadá parcelu, porovná dva importované výpisy LV a pripraví správu o pozemku. Mapu uloží ako PNG, HTML, GeoJSON, KML, DXF alebo projekt QGIS v ZIP. Na podklad PNG a HTML možno zvoliť historické ortofoto. Hranice parciel ostávajú súčasné.
 
+Doplnok 0.3.0 pridáva postup pre [CICA](skills/kataster-sk/SKILL.md). Asistent s prehliadačom vie podľa adresy a mena dohľadať byt v konkrétnom dome a porovnať ťarchy v detaile so súhrnom. Na tento krok potrebuje prístup k portálu. Lokálny server zostáva vo verzii 0.5.0 a nemá vlastný konektor CICA.
+
 ## Inštalácia
 
 1. Nainštalujte **uv** od Astral. Na macOS s Homebrew použite `brew install uv`, na Windows `winget install --id astral-sh.uv -e`. Na Linuxe je k dispozícii [inštalátor projektu Astral](../../docs/kataster-sk-0.1.0.md#sources). V novom termináli overte `uvx --version` a reštartujte klienta. LAWOSS na Macu hľadá uvx aj v adresári Homebrew a v `~/.local/bin`.

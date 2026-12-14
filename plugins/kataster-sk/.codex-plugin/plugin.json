@@ -1,7 +1,7 @@
 {
   "name": "kataster-sk",
-  "version": "0.2.0",
-  "description": "Slovenský kataster: adresy, parcely C/E, vlastníci, porovnanie LV, správy a mapy. Lokálny MCP cez uvx, bez účtu.",
+  "version": "0.3.0",
+  "description": "Slovenský kataster cez lokálny MCP, parcely, mapy a porovnanie LV. Vyhľadanie bytu a kontrola tiarch v CICA cez prehliadač.",
   "author": {
     "name": "LAWOSS"
   },
@@ -11,7 +11,7 @@
   "interface": {
     "displayName": "Kataster nehnuteľností SR",
     "shortDescription": "Slovenské parcely, LV a mapy",
-    "longDescription": "Slovenský kataster: adresy, parcely C/E, vlastníci, porovnanie LV, správy a mapy. Lokálny MCP cez uvx, bez účtu.",
+    "longDescription": "Slovenský kataster cez lokálny MCP, parcely, mapy a porovnanie LV. Vyhľadanie bytu a kontrola tiarch v CICA cez prehliadač.",
     "developerName": "LAWOSS",
     "category": "Productivity",
     "capabilities": [
