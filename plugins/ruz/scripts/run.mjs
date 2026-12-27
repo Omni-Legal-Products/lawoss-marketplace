@@ -225,9 +225,8 @@ function processAlive(pid) {
   catch (error) { return error.code === 'EPERM'; }
 }
 
-async function acquireInstallLock(cacheRoot, stillNeeded) {
-  await mkdir(cacheRoot, { recursive: true, mode: 0o700 });
-  const lock = join(cacheRoot, '.install.lock');
+async function acquireInstallLock(lock, stillNeeded) {
+  await mkdir(dirname(lock), { recursive: true, mode: 0o700 });
   const deadline = Date.now() + INSTALL_LOCK_WAIT_MS;
   for (;;) {
     try {
@@ -364,7 +363,10 @@ async function main() {
     return;
   }
 
-  const releaseInstallLock = ready ? null : await acquireInstallLock(cacheRoot, async () => !(await readyMarker(cache, cacheKey)));
+  // Bundled installs only copy verified files. Serialize copies of the same cache
+  // entry, but keep the global memory guard for npm and native builds.
+  const lock = config.bundled ? `${cache}.install.lock` : join(cacheRoot, '.install.lock');
+  const releaseInstallLock = ready ? null : await acquireInstallLock(lock, async () => !(await readyMarker(cache, cacheKey)));
   // Another launcher of the same runtime may have finished it while this one waited.
   if (releaseInstallLock && await readyMarker(cache, cacheKey)) {
     await verifyCache(cache, manifest);

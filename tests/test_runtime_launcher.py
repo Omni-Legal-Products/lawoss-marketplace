@@ -500,6 +500,64 @@ class BundledRuntimeTest(LauncherFixture, unittest.TestCase):
         self.write_config(entrypoint='dist/server.js', bundled=True)
         self.refresh_provenance()
 
+    def test_bundled_cold_start_ignores_npm_and_other_version_locks(self):
+        cache = self.base / 'cache'
+        first = Path(json.loads(self.run_cli('doctor', path='').stdout)['cache'])
+        held = [cache / '.install.lock', first.with_name(first.name + '.install.lock')]
+        for lock in held:
+            lock.mkdir(parents=True)
+            (lock / 'owner').write_text(str(os.getpid()))
+        # Change only the runtime bytes. The plugin slug and the cache root stay shared.
+        (self.plugin / 'runtime/dist/server.js').write_text('process.exit(0)\n')
+        self.refresh_provenance()
+        result = self.run_cli('mcp', path='', timeout=8)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        second = json.loads(self.run_cli('doctor', path='').stdout)
+        self.assertNotEqual(first, Path(second['cache']))
+        self.assertTrue(second['cached'])
+        self.assertEqual([(lock / 'owner').read_text() for lock in held], [str(os.getpid())] * 2)
+
+    def test_same_bundled_key_copies_once_and_releases_lock(self):
+        (self.plugin / 'runtime/dist/server.js').write_text('process.exit(0)\n')
+        self.refresh_provenance()
+        cache = Path(json.loads(self.run_cli('doctor', path='').stdout)['cache'])
+        # Count actual copies before atomic publication. A successful rename alone
+        # would not reveal racing installations of the same runtime.
+        hook = self.base / 'observe-copy.mjs'
+        hook.write_text(
+            'import fs from "node:fs/promises";\n'
+            'import {syncBuiltinESMExports} from "node:module";\n'
+            'const copy = fs.cp;\n'
+            'fs.cp = async (...args) => {\n'
+            '  await fs.appendFile(process.env.COPY_LOG, "copy\\n");\n'
+            '  const owner = await fs.readFile(process.env.LOCK_OWNER, "utf8");\n'
+            '  if (owner !== String(process.pid)) throw Error("Copy attempted without the cache lock");\n'
+            '  return copy(...args);\n'
+            '};\n'
+            'syncBuiltinESMExports();\n'
+        )
+        log = self.base / 'copies.log'
+        env = {**os.environ, 'PATH': '', 'LAWOSS_CACHE_DIR': str(self.base / 'cache'),
+               'COPY_LOG': str(log), 'LOCK_OWNER': str(cache.with_name(cache.name + '.install.lock') / 'owner')}
+        processes = []
+        try:
+            for _ in range(4):
+                processes.append(subprocess.Popen(
+                    [NODE, '--import', hook.as_uri(), str(self.plugin / 'scripts/run.mjs'), 'mcp'],
+                    env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                ))
+            for process in processes:
+                _, stderr = process.communicate(timeout=10)
+                self.assertEqual(process.returncode, 0, stderr)
+        finally:
+            for process in processes:
+                if process.poll() is None:
+                    process.kill()
+                    process.communicate()
+        self.assertEqual(log.read_text().splitlines(), ['copy'])
+        self.assertTrue((cache / '.ready').is_file())
+        self.assertFalse(list((self.base / 'cache').rglob('*.install.lock')))
+
     def test_cold_start_lists_tools_without_npm_or_path(self):
         result = self.run_cli('tools', path='', timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)
