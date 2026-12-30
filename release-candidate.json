@@ -1,8 +1,8 @@
 {
-  "plugin": "judikaty",
-  "plugin_version": "1.3.3",
-  "catalog_commit": "2b170e17caea52382dff27cbc8c8dfd90db14153",
-  "source_repository": "Omni-Legal-Products/mcp-judikaty-sk",
-  "source_commit": "3ae8104fbb2cfd5c3da27ad589b6d117def66c6c",
-  "runtime_manifest_sha256": "40c01fd0183c1afa7f770c885e6843c6786f141b6344ec219caee0c536886d92"
+  "plugin": "kalkulacky",
+  "plugin_version": "1.2.5",
+  "catalog_commit": "1078cb56690da0ea7fd947f683698de498765fc2",
+  "source_repository": "Omni-Legal-Products/mcp-kalkulacky-sk",
+  "source_commit": "9d50ced2dc4059e099ef7eb0ffd115acba86461e",
+  "runtime_manifest_sha256": "c9bcb918177fb9d6fed80683d74008dc5c3c43d12a4ccccad4d642b14a7dad0e"
 }
