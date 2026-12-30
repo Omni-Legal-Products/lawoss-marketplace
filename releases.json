@@ -47,7 +47,7 @@
     {
       "name": "kalkulacky",
       "repository": "Omni-Legal-Products/mcp-kalkulacky-sk",
-      "commit": "9b22b9e8b28282ca82b0f5152441b1a8a83c1226",
+      "commit": "9d50ced2dc4059e099ef7eb0ffd115acba86461e",
       "branch": "codex/lawoss-release-2026-09-05",
       "distribution": "local-mcp-skill-cli"
     },
