@@ -1,11 +1,11 @@
 {
-  "version": "2026-10-12",
-  "fetchedAt": "2026-10-12",
+  "version": "2026-12-29",
+  "fetchedAt": "2026-12-29",
   "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
   "sourceSecondary": "https://nbs.sk/statisticke-udaje/financne-trhy/urokove-sadzby/urokove-sadzby-ecb/",
   "coverage": {
     "from": "2008-01-01",
-    "to": "2026-10-12"
+    "to": "2026-12-29"
   },
   "entries": [
     {
@@ -166,6 +166,11 @@
       "from": "2026-09-16",
       "rate": 2.65,
       "_comment": "Doplnene 2026-10-09 z ECB Data Portal API (seria FM.D.U2.EUR.4F.KR.MRR_FR.LEV); audit K1."
+    },
+    {
+      "from": "2026-12-23",
+      "rate": 2.9,
+      "_comment": "Doplnene 2026-12-30: rozhodnutie Rady guvernerov ECB zo 17. 12. 2026 (tlacova sprava ecb.mp261217) a tabulka klucovych sadzieb ECB, stav k 2026-12-29."
     }
   ],
   "_comment": "Zakladna urokova sadzba ECB = sadzba hlavnych refinancnych operacii (main refinancing operations, MRO) - fixed rate resp. minimum bid rate. Pole 'from' = den, od ktoreho je sadzba ucinna ('with effect from' v tabulke ECB). Overene 2026-08-06 proti tabulke ECB a krizovo proti NBS; jediny rozdiel: extrakcia z NBS stranky vynechala zmenu k 2009-01-21 (2,00 %), ktora je v tabulke ECB, preto sa pouziva hodnota ECB."
