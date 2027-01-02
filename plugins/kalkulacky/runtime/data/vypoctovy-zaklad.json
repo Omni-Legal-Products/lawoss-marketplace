@@ -1,9 +1,9 @@
 {
-  "version": "2026-08-06",
-  "fetchedAt": "2026-08-06",
+  "version": "2026-12-30",
+  "fetchedAt": "2026-12-30",
   "source": "https://www.najpravo.sk/rady-a-vzory/rady-pre-kazdeho/v/vypoctovy-zaklad-pre-vypocet-odmeny-advokata-2002-az-2026.html",
   "sourceSecondary": "https://www.aksamec.sk/vypoctovy-zaklad-advokata-2026/ ; primarne udaje SU SR (priemerna mesacna nominalna mzda zamestnanca hospodarstva SR, https://slovak.statistics.sk)",
-  "_comment": "Vypoctovy zaklad podla § 1 ods. 3 vyhl. 655/2004 Z. z. = priemerna mesacna mzda zamestnanca hospodarstva SR za PRVY POLROK predchadzajuceho kalendarneho roka. POZOR: NIE priemerna mzda za cely predchadzajuci rok - drafty s hodnotami 723,03 (2009) a 1430,00 (2024) su celorocne priemery a su NESPRAVNE. Krizova kontrola 2026: SU SR Q1/2025 = 1518 EUR, Q2/2025 = 1654 EUR, aritmeticky priemer 1586 EUR = hodnota v tabulke. Krizova kontrola 2024: Q1/2023 = 1327 EUR, Q2/2023 = 1419 EUR, priemer 1373 EUR = hodnota v tabulke.",
+  "_comment": "Vypoctovy zaklad podla § 1 ods. 3 vyhl. 655/2004 Z. z. = priemerna mesacna mzda zamestnanca hospodarstva SR za PRVY POLROK predchadzajuceho kalendarneho roka. POZOR: NIE priemerna mzda za cely predchadzajuci rok - drafty s hodnotami 723,03 (2009) a 1430,00 (2024) su celorocne priemery a su NESPRAVNE. Krizova kontrola 2026: SU SR Q1/2025 = 1518 EUR, Q2/2025 = 1654 EUR, aritmeticky priemer 1586 EUR = hodnota v tabulke. Rok 2027: Slovenska advokatska komora, List advokatom 2027 uvadza priemernu mzdu za 1. polrok 2026 = 1659 EUR; SU SR Q1/2026 = 1611 EUR, Q2/2026 = 1707 EUR, priemer 1659 EUR. Krizova kontrola 2024: Q1/2023 = 1327 EUR, Q2/2023 = 1419 EUR, priemer 1373 EUR = hodnota v tabulke.",
   "definicia": "§ 1 ods. 3 vyhl. 655/2004 Z. z.",
   "years": {
     "2007": 591.58,
@@ -25,7 +25,8 @@
     "2023": 1252.00,
     "2024": 1373.00,
     "2025": 1484.00,
-    "2026": 1586.00
+    "2026": 1586.00,
+    "2027": 1659.00
   },
   "trestne": {
     "_comment": "§ 1 ods. 4 vyhl. 655/2004 Z. z.: pre trestne konanie a konanie o priestupkoch je vypoctovym zakladom priemerna mesacna mzda za prvy polrok kalendarneho roka, ktory o TRI ROKY predchadza roku urcujucemu vypoctovy zaklad podla odseku 3. Rok urcujuci VZ podla ods. 3 pre rok Y je (Y-1), teda pre trestne konanie sa pouzije prvy polrok (Y-4), co je totozne s hodnotou years[Y-3]. Nizsie je tento posun uz aplikovany. NEOVERENE: presny datum, od ktoreho § 1 ods. 4 nadobudol ucinnost - pre roky pred 2014 treba hodnotu povazovat za neoverenu.",
@@ -41,6 +42,7 @@
     "2023": 1062.00,
     "2024": 1087.00,
     "2025": 1163.00,
-    "2026": 1252.00
+    "2026": 1252.00,
+    "2027": 1373.00
   }
 }
