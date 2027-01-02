@@ -1,8 +1,8 @@
 {
   "plugin": "kalkulacky",
-  "plugin_version": "1.2.5",
-  "catalog_commit": "1078cb56690da0ea7fd947f683698de498765fc2",
+  "plugin_version": "1.2.6",
+  "catalog_commit": "24146e054602055fcb7c35174d7777ff9a5cd576",
   "source_repository": "Omni-Legal-Products/mcp-kalkulacky-sk",
-  "source_commit": "9d50ced2dc4059e099ef7eb0ffd115acba86461e",
-  "runtime_manifest_sha256": "c9bcb918177fb9d6fed80683d74008dc5c3c43d12a4ccccad4d642b14a7dad0e"
+  "source_commit": "ab68598779e6df5749a7b071ef2d85383a201728",
+  "runtime_manifest_sha256": "d419cbc61253dc20a8b4ffe62ff5809fbf7d5cf7faa7d32d1fefe91e4e246002"
 }
